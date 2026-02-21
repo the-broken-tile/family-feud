@@ -1,0 +1,38 @@
+nav {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+#question {
+  display: block;
+  width: 90%;
+  margin: 15px auto;
+}
+#answers {
+  display: block;
+  width: 90%;
+  margin: 15px auto;
+  height: 5rem;
+  resize: vertical;
+}
+
+.toggle-answers {
+  display: none;
+}
+
+.answers {
+  display: none;
+  width: 100%;
+  border: 1px solid var(--main-color);
+  /*border-collapse: collapse;*/
+}
+.answers tr, .answers td, .answers th {
+  border: 1px solid var(--main-color);
+}
+
+.toggle-answers:checked + .answers {
+  display: table;
+}
