@@ -1,6 +1,6 @@
 import { JSX, useEffect, useState } from "react"
-import { Question } from "../../model/Question"
-import { questionRepository } from "../../container"
+import { Question } from "@/model/Question"
+import { questionRepository } from "@/container"
 import { QuestionView } from "./QuestionView"
 
 export function AllQuestions(): JSX.Element {

@@ -1,6 +1,6 @@
 import { InputEvent, JSX, useState } from "react"
-import { Season } from "../../model/Season"
-import { VoidFunction } from "../../types"
+import { Season } from "@/model"
+import { VoidFunction } from "@/types"
 import { SeasonInfo } from "./SeasonInfo"
 
 type SeasonFunction = (season: Season) => void

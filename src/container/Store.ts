@@ -1,5 +1,4 @@
-import { Entity } from "../model/Entity"
-import { IdInterface } from "../model/IdInterface"
+import { Entity, IdInterface } from "@/model"
 
 const PREFIX: string = "family_feud:"
 

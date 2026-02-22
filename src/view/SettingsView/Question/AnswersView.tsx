@@ -1,5 +1,5 @@
 import { JSX } from "react"
-import { Answer } from "../../model/Answer"
+import { Answer } from "@/model"
 
 type Props = {
   answer: Answer

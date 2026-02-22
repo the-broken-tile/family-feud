@@ -1,6 +1,4 @@
-import { Entity } from "./Entity"
-import { Game, SerializedGame } from "./Game"
-import { IdInterface } from "./IdInterface"
+import { Entity, Game, SerializedGame, IdInterface } from "."
 
 export type SerializedSeason = IdInterface &
   Record<string, any> & {

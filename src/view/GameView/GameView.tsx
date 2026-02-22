@@ -1,7 +1,7 @@
 import { JSX, useEffect, useState } from "react"
 import { useParams } from "react-router"
-import { Game } from "../../model/Game"
-import { gameRepository } from "../../container"
+import { Game } from "@/model"
+import { gameRepository } from "@/container"
 
 export function GameView(): JSX.Element {
   const [game, setGame] = useState<Game | null>(null)

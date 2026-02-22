@@ -1,13 +1,8 @@
-import { Store } from "./Store"
-import { Game } from "../model/Game"
+import { Game, Season } from "@/model"
 import { SeasonRepository } from "./SeasonRepository"
-import { Season } from "../model/Season"
 
 export class GameRepository {
-  constructor(
-    private readonly store: Store,
-    private readonly seasonRepository: SeasonRepository,
-  ) {}
+  constructor(private readonly seasonRepository: SeasonRepository) {}
 
   public get(id: string): Game {
     return this.seasonRepository

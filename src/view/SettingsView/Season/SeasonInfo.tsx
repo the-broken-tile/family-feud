@@ -1,5 +1,5 @@
 import { JSX } from "react"
-import { Season } from "../../model/Season"
+import { Season } from "@/model"
 
 type Props = {
   season: Season

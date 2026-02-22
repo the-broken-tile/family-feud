@@ -1,9 +1,12 @@
-import { Question } from "../model/Question"
-import { Answer } from "../model/Answer"
+import { Answer, Question, QuestionDifficulty } from "@/model"
 
 export class QuestionParser {
-  public parse(question: string, payload: string): Question {
-    return new Question(question, this.parseAnswers(payload))
+  public parse(
+    question: string,
+    difficulty: QuestionDifficulty,
+    payload: string,
+  ): Question {
+    return new Question(question, this.parseAnswers(payload), difficulty)
   }
 
   private parseAnswers(payload: string): Answer[] {

@@ -1,8 +1,7 @@
 import { JSX } from "react"
 import { Link, Route, Routes } from "react-router"
-import { AllQuestions } from "./AllQuestions"
-import { ImportQuestion } from "./ImportQuestion"
-import { SeasonsView } from "./SeasonsView"
+import { AllQuestions, ImportQuestion } from "./Question"
+import { SeasonsView } from "./Season"
 import "./settings.css"
 
 export function SettingsIndex(): JSX.Element {

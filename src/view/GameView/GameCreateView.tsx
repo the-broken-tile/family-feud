@@ -1,15 +1,22 @@
 import { ChangeEvent, JSX, useState } from "react"
-import { Team } from "../../model/Team"
-import { TeamEditView } from "./TeamEditView"
-import { Game } from "../../model/Game"
-import { seasonRepository, storage } from "../../container"
+import { Game, Team, Season } from "@/model"
+import { Errors } from "@/component/Errors"
 import { useNavigate } from "react-router"
-import { Season } from "../../model/Season"
+import { VoidFunction } from "@/types"
+import {
+  seasonRepository,
+  storage,
+  validator,
+  ValidationError,
+} from "@/container"
+import { TeamEditView } from "./TeamEditView"
 
 export function GameCreateView(): JSX.Element {
   const seasons: Season[] = seasonRepository.findAll()
   const [teams, setTeams] = useState<Team[]>([new Team(""), new Team("")])
   const [season, setSeason] = useState<Season>(seasons[0])
+  const [rounds, setRounds] = useState<number>(3)
+  const [errors, setErrors] = useState<ValidationError[]>([])
   const navigate = useNavigate()
 
   const handleTeamNameChange = (index: number, name: string): void => {
@@ -26,13 +33,27 @@ export function GameCreateView(): JSX.Element {
     )
   }
 
-  const handleSubmit = (): void => {
-    const game: Game = new Game(teams)
+  const handleSubmit: VoidFunction = (): void => {
+    const game: Game = new Game(teams, rounds)
+    const validationErrors: ValidationError[] = validator.validate(game)
+
+    setErrors(validationErrors)
+
+    if (validationErrors.length > 0) {
+      return
+    }
+
     const newSeasons: Season = season.addGame(game)
 
     storage.persist(newSeasons)
 
     navigate(`/game/${game.id}`)
+  }
+
+  const handleRoundsInput = (e: ChangeEvent<HTMLInputElement>): void => {
+    setRounds(
+      Math.max(Math.min(Number.parseInt(e.currentTarget.value, 10), 10), 1),
+    )
   }
 
   if (seasons.length === 0) {
@@ -61,7 +82,19 @@ export function GameCreateView(): JSX.Element {
           />
         ),
       )}
+      <div>
+        Rounds:{" "}
+        <input
+          value={rounds}
+          type="number"
+          step={1}
+          min={1}
+          max={10}
+          onChange={handleRoundsInput}
+        />
+      </div>
       <button type="submit">Start game</button>
+      <Errors errors={errors} />
     </form>
   )
 }

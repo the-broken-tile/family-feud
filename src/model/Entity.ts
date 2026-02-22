@@ -1,5 +1,5 @@
 import { v4 } from "uuid"
-import { IdInterface } from "./IdInterface"
+import { IdInterface } from "."
 
 export abstract class Entity implements IdInterface {
   public readonly id: string

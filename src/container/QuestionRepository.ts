@@ -1,4 +1,4 @@
-import { Question, SerializedQuestion } from "../model/Question"
+import { Question, SerializedQuestion } from "@/model"
 import { Store } from "./Store"
 
 export class QuestionRepository {

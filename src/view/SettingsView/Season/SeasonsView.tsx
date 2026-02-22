@@ -1,6 +1,6 @@
 import { InputEvent, JSX, useEffect, useState } from "react"
-import { Season } from "../../model/Season"
-import { seasonRepository, storage } from "../../container"
+import { Season } from "@/model"
+import { seasonRepository, storage } from "@/container"
 import { UpdateSeasonForm } from "./UpdateSeasonForm"
 import "./seasons.css"
 

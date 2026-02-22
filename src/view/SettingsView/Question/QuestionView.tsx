@@ -1,8 +1,7 @@
 import { JSX } from "react"
-import { Question } from "../../model/Question"
-import { Answer } from "../../model/Answer"
+import { Switch } from "@/component/Switch"
+import { Answer, Question } from "@/model"
 import { AnswersView } from "./AnswersView"
-import { Switch } from "../../component/Switch"
 
 type Props = {
   question: Question

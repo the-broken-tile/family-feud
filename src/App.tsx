@@ -1,8 +1,7 @@
 import { StrictMode } from "react"
 import { JSX } from "react"
 import { HashRouter, Link, Route, Routes } from "react-router"
-import { SettingsIndex } from "./view/SettingsView"
-import { GameIndex } from "./view/GameView"
+import { SettingsIndex, GameIndex } from "@/view"
 
 function App(): JSX.Element {
   return (
