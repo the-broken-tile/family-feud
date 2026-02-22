@@ -2,6 +2,7 @@ import { JSX, useEffect, useState } from "react"
 import { Question } from "@/model/Question"
 import { questionRepository } from "@/container"
 import { QuestionView } from "./QuestionView"
+import "./questions.css"
 
 export function AllQuestions(): JSX.Element {
   const [questions, setQuestions] = useState<Question[]>([])

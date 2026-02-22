@@ -1,6 +1,6 @@
 import { JSX } from "react"
 import { Switch } from "@/component/Switch"
-import { Answer, Question } from "@/model"
+import { Answer, Question, QuestionDifficulty } from "@/model"
 import { AnswersView } from "./AnswersView"
 
 type Props = {
@@ -9,7 +9,9 @@ type Props = {
 
 export function QuestionView({ question }: Props): JSX.Element {
   return (
-    <Switch label={question.text}>
+    <Switch
+      label={`${question.text} (${QuestionDifficulty[question.difficulty]})`}
+    >
       <div className="answers">
         <table>
           <thead>

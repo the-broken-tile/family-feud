@@ -1,0 +1,23 @@
+#import-questions-form {
+  margin-top: 1rem;
+  display: block;
+}
+
+#import-questions-form > * {
+  display: block;
+  width: 100%;
+}
+#import-questions-form textarea {
+  margin: 15px auto;
+  height: 5rem;
+  resize: vertical;
+}
+
+.answers table {
+  width: 100%;
+  border: 1px solid var(--main-color);
+  /*border-collapse: collapse;*/
+}
+.answers tr, .answers td, .answers th {
+  border: 1px solid var(--main-color);
+}

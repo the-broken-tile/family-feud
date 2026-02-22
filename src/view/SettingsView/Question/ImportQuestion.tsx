@@ -1,12 +1,16 @@
-import { InputEvent, JSX, useState } from "react"
+import { ChangeEvent, InputEvent, JSX, useState } from "react"
 import { useNavigate } from "react-router"
 import { questionParser, storage } from "@/container"
 import { Question, QuestionDifficulty } from "@/model"
 import { VoidFunction } from "@/types"
+import "./questions.css"
 
 export function ImportQuestion(): JSX.Element {
   const [answers, setAnswers] = useState<string>("")
   const [question, setQuestion] = useState<string>("")
+  const [difficulty, setDifficulty] = useState<QuestionDifficulty>(
+    QuestionDifficulty.Easy,
+  )
   const navigate = useNavigate()
 
   const handleAnswersInput = (e: InputEvent<HTMLTextAreaElement>): void => {
@@ -17,10 +21,14 @@ export function ImportQuestion(): JSX.Element {
     setQuestion(e.currentTarget.value)
   }
 
+  const handleDifficultyChange = (e: ChangeEvent<HTMLSelectElement>): void => {
+    setDifficulty(Number.parseInt(e.currentTarget.value) as QuestionDifficulty)
+  }
+
   const handleSubmit: VoidFunction = (): void => {
     const questionEntity: Question = questionParser.parse(
       question,
-      QuestionDifficulty.Easy,
+      difficulty,
       answers,
     )
     storage.persist(questionEntity)
@@ -28,9 +36,21 @@ export function ImportQuestion(): JSX.Element {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form id="import-questions-form" onSubmit={handleSubmit}>
+      <label htmlFor="question">Question</label>
       <input id="question" value={question} onInput={handleQuestionChange} />
-      <textarea id="answers" value={answers} onInput={handleAnswersInput} />
+      <label htmlFor="difficulty">Difficulty</label>
+      <select
+        id="difficulty"
+        value={difficulty}
+        onChange={handleDifficultyChange}
+      >
+        {/* @todo should iterate? */}
+        <option value={QuestionDifficulty.Easy}>Easy</option>
+        <option value={QuestionDifficulty.Medium}>Medium</option>
+        <option value={QuestionDifficulty.Hard}>Hard</option>
+      </select>
+      <textarea value={answers} onInput={handleAnswersInput} />
       <button type="submit">Save</button>
     </form>
   )
