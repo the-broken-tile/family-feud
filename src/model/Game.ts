@@ -1,11 +1,10 @@
 import { v4 } from "uuid"
 import { Writeable } from "@/types"
-import { SerializedTeam, Team } from "."
+import { Season, SerializedTeam, Team } from "."
 
 export type SerializedGame = Record<string, any> & {
   id: string
   teams: SerializedTeam[]
-  rounds: number
   created: string
   started?: string
   ended?: string
@@ -19,19 +18,29 @@ export class Game {
 
   constructor(
     public readonly teams: Team[],
-    public readonly rounds: number,
+    public readonly season: Season,
   ) {
     this.id = v4()
     this.created = new Date()
   }
 
-  public static fromJSON(g: SerializedGame): Game {
-    const game: Writeable<Game> = new Game(g.teams.map(Team.fromJSON), g.rounds)
+  public static fromJSON(g: SerializedGame, season: Season): Game {
+    const game: Writeable<Game> = new Game(g.teams.map(Team.fromJSON), season)
     game.id = g.id
     game.created = new Date(g.created)
     game.started = g.started === undefined ? undefined : new Date(g.started)
     game.ended = g.ended === undefined ? undefined : new Date(g.ended)
 
     return game
+  }
+
+  public toJSON(): SerializedGame {
+    return {
+      id: this.id,
+      teams: this.teams,
+      created: this.created.toDateString(),
+      started: this.started?.toDateString(),
+      ended: this.ended?.toDateString(),
+    }
   }
 }

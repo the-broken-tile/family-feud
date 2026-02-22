@@ -34,7 +34,7 @@ export function GameCreateView(): JSX.Element {
   }
 
   const handleSubmit: VoidFunction = (): void => {
-    const game: Game = new Game(teams, rounds)
+    const game: Game = new Game(teams, season)
     const validationErrors: ValidationError[] = validator.validate(game)
 
     setErrors(validationErrors)

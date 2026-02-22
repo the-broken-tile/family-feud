@@ -37,7 +37,9 @@ export class Season extends Entity {
       s.name,
       s.roundDefinitions.map(RoundDefinition.fromJSON),
     )
-    season.games = s.games.map(Game.fromJSON)
+    season.games = s.games.map(
+      (g: SerializedGame): Game => Game.fromJSON(g, season),
+    )
     season.id = s.id
 
     return season
