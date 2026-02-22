@@ -1,4 +1,4 @@
-import { ChangeEvent, InputEvent, JSX, useState } from "react"
+import { InputEvent, JSX, useState } from "react"
 import { useNavigate } from "react-router"
 import { questionParser, storage } from "@/container"
 import { Question, QuestionDifficulty } from "@/model"

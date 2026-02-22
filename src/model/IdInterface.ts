@@ -1,3 +1,3 @@
 export interface IdInterface {
-  id: string
+  _id: string
 }

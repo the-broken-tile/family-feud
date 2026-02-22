@@ -10,4 +10,8 @@ export class QuestionRepository {
       .findAll<SerializedQuestion>(this.type)
       .map(Question.fromJSON)
   }
+
+  public get(id: string): Question {
+    return this.findAll().find(q => q._id === id)!
+  }
 }

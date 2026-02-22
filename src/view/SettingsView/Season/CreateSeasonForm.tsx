@@ -11,34 +11,37 @@ type Props = {
   onCancel: () => void
 }
 
-const initialRoundDefinition = () =>
-  new RoundDefinition(QuestionDifficulty.Easy, 5, 1)
+const initialRoundDefinition = (
+  difficulty: QuestionDifficulty = QuestionDifficulty.Easy,
+  answersCount: number = 5,
+  scoreMultiplier: number = 1,
+) => new RoundDefinition(difficulty, answersCount, scoreMultiplier)
 
 export function CreateSeasonForm({ onSubmit, onCancel }: Props): JSX.Element {
   const [newSeasonName, setNewSeasonName] = useState<string>("")
   const [errors, setErrors] = useState<ValidationError[]>([])
   const [roundDefinitions, setRoundDefinitions] = useState<RoundDefinition[]>([
-    initialRoundDefinition(),
-    initialRoundDefinition(),
-    initialRoundDefinition(),
+    initialRoundDefinition(QuestionDifficulty.Easy, 8, 1),
+    initialRoundDefinition(QuestionDifficulty.Medium, 6, 1),
+    initialRoundDefinition(QuestionDifficulty.Hard, 5, 2),
   ])
   const handleUpdateNewSeasonName = (e: InputEvent<HTMLInputElement>): void => {
     setNewSeasonName(e.currentTarget.value)
   }
 
-  const handleRoundUpdate = (round: RoundDefinition): void => {
+  const handleRoundUpdate = (definition: RoundDefinition): void => {
     setRoundDefinitions((prev: RoundDefinition[]): RoundDefinition[] => {
       const i: number = prev.findIndex(
-        (r: RoundDefinition): boolean => r.id === round.id,
+        (r: RoundDefinition): boolean => r._id === definition._id,
       )
 
-      return [...prev.slice(0, i), round, ...prev.slice(i + 1)]
+      return [...prev.slice(0, i), definition, ...prev.slice(i + 1)]
     })
   }
 
-  const handleDeleteRound = (round: RoundDefinition): void => {
+  const handleDeleteRound = (definition: RoundDefinition): void => {
     setRoundDefinitions((prev: RoundDefinition[]): RoundDefinition[] =>
-      prev.filter((r: RoundDefinition): boolean => r.id !== round.id),
+      prev.filter((r: RoundDefinition): boolean => r._id !== definition._id),
     )
   }
 

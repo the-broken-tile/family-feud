@@ -1,8 +1,13 @@
 import { Writeable } from "@/types"
-import { Answer, SerializedAnswer, Entity, QuestionDifficulty } from "."
+import {
+  Answer,
+  SerializedAnswer,
+  Entity,
+  QuestionDifficulty,
+  IdInterface,
+} from "."
 
-export type SerializedQuestion = Record<string, any> & {
-  id: string
+export type SerializedQuestion = IdInterface & {
   created: string
   text: string
   answers: SerializedAnswer[]
@@ -30,7 +35,7 @@ export class Question extends Entity {
       q.answers.map(Answer.fromJSON),
       q.difficulty,
     )
-    question.id = q.id
+    question._id = q._id
     question.created = new Date(q.created)
 
     return question

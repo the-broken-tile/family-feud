@@ -1,1 +1,1 @@
-export { GameIndex } from "./GameIndex"
+export { GameIndexView } from "./GameIndexView"

@@ -1,2 +1,2 @@
 export { SettingsIndex } from "./SettingsView"
-export { GameIndex } from "./GameView"
+export { GameIndexView } from "./GameView"

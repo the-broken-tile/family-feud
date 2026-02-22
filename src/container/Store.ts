@@ -14,7 +14,7 @@ export class Store {
 
   public get<T extends IdInterface>(id: string, type: string): T {
     const all: T[] = this.findAll(type)
-    const result: T | undefined = all.find(x => x.id === id)
+    const result: T | undefined = all.find(x => x._id === id)
 
     if (result === undefined) {
       throw new Error(`Could not find ${type} with id ${id}`)
@@ -23,9 +23,17 @@ export class Store {
     return result
   }
 
-  public persist<T extends Entity>(model: T): void {
+  public persist<T extends Entity>(model: T | T[]): void {
+    if (Array.isArray(model)) {
+      for (const m of model) {
+        this.persist(m)
+      }
+
+      return
+    }
+
     let all: T[] = this.findAll<T>(model._name)
-    all = all.filter((m: T): boolean => m.id !== model.id)
+    all = all.filter((m: T): boolean => m._id !== model._id)
     all.push(model)
 
     this.storage.setItem(`${PREFIX}${model._name}`, JSON.stringify(all))
@@ -33,7 +41,7 @@ export class Store {
 
   public delete<T extends Entity>(model: T): void {
     let all: T[] = this.findAll<T>(model._name)
-    all = all.filter((m: T): boolean => m.id !== model.id)
+    all = all.filter((m: T): boolean => m._id !== model._id)
 
     this.storage.setItem(`${PREFIX}${model._name}`, JSON.stringify(all))
   }

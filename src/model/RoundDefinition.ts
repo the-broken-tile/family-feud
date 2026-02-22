@@ -1,22 +1,23 @@
 import { QuestionDifficulty } from "@/model/QuestionDifficulty"
 import { v4 } from "uuid"
 import { Writeable } from "@/types"
+import { IdInterface } from "@/model/IdInterface"
 
 export type SerializedRoundDefinition = {
   difficulties: number
   answersCount: number
   scoreMultiplier: number
-  id: string
+  _id: string
 }
 
-export class RoundDefinition {
-  public readonly id: string
+export class RoundDefinition implements IdInterface {
+  public readonly _id: string
   constructor(
     public readonly difficulty: QuestionDifficulty,
     public readonly answersCount: number,
     public readonly scoreMultiplier: number,
   ) {
-    this.id = v4()
+    this._id = v4()
   }
 
   public static fromJSON(r: SerializedRoundDefinition): RoundDefinition {
@@ -25,7 +26,7 @@ export class RoundDefinition {
       r.answersCount,
       r.scoreMultiplier,
     )
-    roundDefinition.id = r.id
+    roundDefinition._id = r._id
 
     return roundDefinition
   }
@@ -36,7 +37,7 @@ export class RoundDefinition {
       this.answersCount,
       this.scoreMultiplier,
     )
-    roundDefinition.id = this.id
+    roundDefinition._id = this._id
 
     return roundDefinition
   }
@@ -47,7 +48,7 @@ export class RoundDefinition {
       answersCount,
       this.scoreMultiplier,
     )
-    roundDefinition.id = this.id
+    roundDefinition._id = this._id
 
     return roundDefinition
   }
@@ -58,7 +59,7 @@ export class RoundDefinition {
       this.answersCount,
       scoreMultiplier,
     )
-    roundDefinition.id = this.id
+    roundDefinition._id = this._id
 
     return roundDefinition
   }

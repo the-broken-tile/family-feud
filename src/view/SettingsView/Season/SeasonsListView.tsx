@@ -29,7 +29,7 @@ export function SeasonsListView(): JSX.Element {
       {seasons.map(
         (season: Season, key: number): JSX.Element => (
           <li key={key} className="season">
-            <Link to={`/settings/seasons/${season.id}`}>✏️</Link>
+            <Link to={`/settings/seasons/${season._id}`}>✏️</Link>
             <SeasonInfo season={season} />
           </li>
         ),

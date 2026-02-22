@@ -1,59 +1,34 @@
 import { ChangeEvent, JSX, useState } from "react"
-import { Game, Team, Season } from "@/model"
-import { Errors } from "@/component/Errors"
+import { Game, Season } from "@/model"
 import { useNavigate } from "react-router"
 import { VoidFunction } from "@/types"
-import {
-  seasonRepository,
-  storage,
-  validator,
-  ValidationError,
-} from "@/container"
-import { TeamEditView } from "./TeamEditView"
+import { seasonRepository, storage, gameFactory } from "@/container"
 
 export function GameCreateView(): JSX.Element {
   const seasons: Season[] = seasonRepository.findAll()
-  const [teams, setTeams] = useState<Team[]>([new Team(""), new Team("")])
-  const [season, setSeason] = useState<Season>(seasons[0])
-  const [rounds, setRounds] = useState<number>(3)
-  const [errors, setErrors] = useState<ValidationError[]>([])
-  const navigate = useNavigate()
 
-  const handleTeamNameChange = (index: number, name: string): void => {
-    setTeams([
-      ...teams.slice(0, index),
-      teams[index].setName(name),
-      ...teams.slice(index + 1),
-    ])
-  }
+  const [season, setSeason] = useState<Season>(seasons[0])
+  const navigate = useNavigate()
 
   const handleSeasonSelect = (e: ChangeEvent<HTMLSelectElement>): void => {
     setSeason(
-      seasons.find((s: Season): boolean => s.id === e.currentTarget.value)!,
+      seasons.find((s: Season): boolean => s._id === e.currentTarget.value)!,
     )
   }
 
   const handleSubmit: VoidFunction = (): void => {
-    const game: Game = new Game(teams, season)
-    const validationErrors: ValidationError[] = validator.validate(game)
+    // const validationErrors: ValidationError[] = validator.validate(teams)
 
-    setErrors(validationErrors)
+    // setErrors(validationErrors)
 
-    if (validationErrors.length > 0) {
-      return
-    }
+    // if (validationErrors.length > 0) {
+    //   return
+    // }
 
-    const newSeasons: Season = season.addGame(game)
+    const g: Game = gameFactory.create(season)
+    storage.persist(g)
 
-    storage.persist(newSeasons)
-
-    navigate(`/game/${game.id}`)
-  }
-
-  const handleRoundsInput = (e: ChangeEvent<HTMLInputElement>): void => {
-    setRounds(
-      Math.max(Math.min(Number.parseInt(e.currentTarget.value, 10), 10), 1),
-    )
+    navigate(`/game/${g._id}`)
   }
 
   if (seasons.length === 0) {
@@ -62,39 +37,16 @@ export function GameCreateView(): JSX.Element {
 
   return (
     <form onSubmit={handleSubmit}>
-      <select value={season.id} onChange={handleSeasonSelect}>
+      <select value={season._id} onChange={handleSeasonSelect}>
         {seasons.map(
           (season: Season, key: number): JSX.Element => (
-            <option key={key} value={season.id}>
+            <option key={key} value={season._id}>
               {season.name}
             </option>
           ),
         )}
       </select>
-      Teams:
-      {teams.map(
-        (team: Team, index: number): JSX.Element => (
-          <TeamEditView
-            key={index}
-            team={team}
-            index={index}
-            onChange={(name: string): void => handleTeamNameChange(index, name)}
-          />
-        ),
-      )}
-      <div>
-        Rounds:{" "}
-        <input
-          value={rounds}
-          type="number"
-          step={1}
-          min={1}
-          max={10}
-          onChange={handleRoundsInput}
-        />
-      </div>
-      <button type="submit">Start game</button>
-      <Errors errors={errors} />
+      <button type="submit">Create game</button>
     </form>
   )
 }

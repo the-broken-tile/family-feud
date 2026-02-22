@@ -1,7 +1,7 @@
 import { StrictMode } from "react"
 import { JSX } from "react"
 import { HashRouter, Link, Route, Routes } from "react-router"
-import { SettingsIndex, GameIndex } from "@/view"
+import { SettingsIndex, GameIndexView } from "@/view"
 
 function App(): JSX.Element {
   return (
@@ -13,7 +13,7 @@ function App(): JSX.Element {
         </nav>
         <Routes>
           <Route path="/settings/*" Component={SettingsIndex} />
-          <Route path="/game/*" Component={GameIndex} />
+          <Route path="/game/*" Component={GameIndexView} />
         </Routes>
       </HashRouter>
     </StrictMode>
