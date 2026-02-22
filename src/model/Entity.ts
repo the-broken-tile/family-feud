@@ -4,8 +4,8 @@ import { IdInterface } from "."
 export abstract class Entity implements IdInterface {
   public readonly id: string
   public readonly _name: string
-  protected constructor(id?: string) {
-    this.id = id ?? v4()
+  protected constructor() {
+    this.id = v4()
     this._name = this.constructor.name
   }
 }

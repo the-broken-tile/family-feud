@@ -7,6 +7,8 @@ import { GameValidator } from "./GameValidator"
 import { Validator } from "./Validator"
 import { TeamValidator } from "./TeamValidator"
 import { GameFactory } from "./GameFactory"
+import { SeasonValidator } from "@/container/SeasonValidator"
+import { RoundDefinitionValidator } from "@/container/RoundDefinitionValidator"
 export type { ValidationError } from "./ValidationError"
 
 const storage: Store = new Store(window.localStorage)
@@ -16,7 +18,12 @@ const seasonRepository: SeasonRepository = new SeasonRepository(storage)
 const gameRepository: GameRepository = new GameRepository(seasonRepository)
 
 const gameValidator = new GameValidator(questionRepository)
-const validator = new Validator([gameValidator, new TeamValidator()])
+const validator = new Validator([
+  gameValidator,
+  new TeamValidator(),
+  new SeasonValidator(),
+  new RoundDefinitionValidator(),
+])
 const gameFactory = new GameFactory()
 
 export {

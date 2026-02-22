@@ -11,3 +11,29 @@
 .update-season-form {
   display: inline-block;
 }
+
+#new-season-form {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--main-color);
+  display: flex;
+  flex-direction: column;
+}
+
+#new-season-form > * {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+#new-season-form td select,
+#new-season-form td input {
+  width: 90%;
+}
+#new-season-form td input {
+  text-align: right;
+}
+#new-season-form td {
+  text-align: right;
+}

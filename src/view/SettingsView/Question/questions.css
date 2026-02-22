@@ -12,12 +12,3 @@
   height: 5rem;
   resize: vertical;
 }
-
-.answers table {
-  width: 100%;
-  border: 1px solid var(--main-color);
-  /*border-collapse: collapse;*/
-}
-.answers tr, .answers td, .answers th {
-  border: 1px solid var(--main-color);
-}

@@ -1,1 +1,8 @@
-{}
+{
+  "round": {
+    "minAnswers": 1,
+    "maxAnswers": 10,
+    "minMultiplier": 1,
+    "maxMultiplier": 5
+  }
+}

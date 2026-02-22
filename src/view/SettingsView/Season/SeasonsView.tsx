@@ -1,32 +1,26 @@
-import { InputEvent, JSX, useEffect, useState } from "react"
+import { JSX, useEffect, useState } from "react"
 import { Season } from "@/model"
 import { seasonRepository, storage } from "@/container"
 import { UpdateSeasonForm } from "./UpdateSeasonForm"
+import { CreateSeasonForm } from "@/view/SettingsView/Season/CreateSeasonForm"
 import "./seasons.css"
 
 export function SeasonsView(): JSX.Element {
   const [seasons, setSeasons] = useState<Season[]>([])
-  const [newSeasonName, setNewSeasonName] = useState<string>("")
   const [addingSeason, setAddingSeason] = useState<boolean>(false)
 
   useEffect((): void => {
     setSeasons(seasonRepository.findAll())
   }, [])
 
-  const createNewSeason = (): void => {
-    setAddingSeason(true)
+  const toggleSeasonCreation = (): void => {
+    setAddingSeason((prev: boolean): boolean => !prev)
   }
 
-  const handleAddNewSeason = (): void => {
-    const season: Season = new Season(newSeasonName, [])
+  const handleAddNewSeason = (season: Season): void => {
     storage.persist(season)
     setSeasons([...seasons, season])
     setAddingSeason(false)
-    setNewSeasonName("")
-  }
-
-  const handleUpdateNewSeasonName = (e: InputEvent<HTMLInputElement>): void => {
-    setNewSeasonName(e.currentTarget.value)
   }
 
   const handleDeleteSeason = (season: Season): void => {
@@ -57,16 +51,11 @@ export function SeasonsView(): JSX.Element {
       )}
       <li>
         {addingSeason ?
-          <form onSubmit={handleAddNewSeason}>
-            <label>
-              Season name:{" "}
-              <input
-                value={newSeasonName}
-                onInput={handleUpdateNewSeasonName}
-              />
-            </label>
-          </form>
-        : <button onClick={createNewSeason}>Create a new season</button>}
+          <CreateSeasonForm
+            onSubmit={handleAddNewSeason}
+            onCancel={toggleSeasonCreation}
+          />
+        : <button onClick={toggleSeasonCreation}>Create a new season</button>}
       </li>
     </ul>
   )

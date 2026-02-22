@@ -4,6 +4,7 @@ import { questionParser, storage } from "@/container"
 import { Question, QuestionDifficulty } from "@/model"
 import { VoidFunction } from "@/types"
 import "./questions.css"
+import { DifficultySelect } from "@/component/DifficultySelect"
 
 export function ImportQuestion(): JSX.Element {
   const [answers, setAnswers] = useState<string>("")
@@ -21,8 +22,8 @@ export function ImportQuestion(): JSX.Element {
     setQuestion(e.currentTarget.value)
   }
 
-  const handleDifficultyChange = (e: ChangeEvent<HTMLSelectElement>): void => {
-    setDifficulty(Number.parseInt(e.currentTarget.value) as QuestionDifficulty)
+  const handleDifficultyChange = (newDifficulty: QuestionDifficulty): void => {
+    setDifficulty(newDifficulty)
   }
 
   const handleSubmit: VoidFunction = (): void => {
@@ -40,16 +41,7 @@ export function ImportQuestion(): JSX.Element {
       <label htmlFor="question">Question</label>
       <input id="question" value={question} onInput={handleQuestionChange} />
       <label htmlFor="difficulty">Difficulty</label>
-      <select
-        id="difficulty"
-        value={difficulty}
-        onChange={handleDifficultyChange}
-      >
-        {/* @todo should iterate? */}
-        <option value={QuestionDifficulty.Easy}>Easy</option>
-        <option value={QuestionDifficulty.Medium}>Medium</option>
-        <option value={QuestionDifficulty.Hard}>Hard</option>
-      </select>
+      <DifficultySelect value={difficulty} onChange={handleDifficultyChange} />
       <textarea value={answers} onInput={handleAnswersInput} />
       <button type="submit">Save</button>
     </form>
