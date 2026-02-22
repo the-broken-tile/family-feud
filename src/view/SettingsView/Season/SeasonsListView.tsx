@@ -1,11 +1,12 @@
 import { JSX, useEffect, useState } from "react"
+import { Link } from "react-router"
 import { Season } from "@/model"
 import { seasonRepository, storage } from "@/container"
-import { UpdateSeasonForm } from "./UpdateSeasonForm"
 import { CreateSeasonForm } from "@/view/SettingsView/Season/CreateSeasonForm"
+import { SeasonInfo } from "@/view/SettingsView/Season/SeasonInfo"
 import "./seasons.css"
 
-export function SeasonsView(): JSX.Element {
+export function SeasonsListView(): JSX.Element {
   const [seasons, setSeasons] = useState<Season[]>([])
   const [addingSeason, setAddingSeason] = useState<boolean>(false)
 
@@ -13,7 +14,7 @@ export function SeasonsView(): JSX.Element {
     setSeasons(seasonRepository.findAll())
   }, [])
 
-  const toggleSeasonCreation = (): void => {
+  const toggleSeasonCreation: VoidFunction = (): void => {
     setAddingSeason((prev: boolean): boolean => !prev)
   }
 
@@ -23,29 +24,13 @@ export function SeasonsView(): JSX.Element {
     setAddingSeason(false)
   }
 
-  const handleDeleteSeason = (season: Season): void => {
-    const newSeasons: Season[] = seasons.filter(
-      (s: Season): boolean => s.id !== season.id,
-    )
-    setSeasons(newSeasons)
-    storage.delete(season)
-  }
-
-  const handleUpdateSeason = (s: Season): void => {
-    storage.persist(s)
-    setSeasons(seasonRepository.findAll())
-  }
-
   return (
     <ul>
       {seasons.map(
         (season: Season, key: number): JSX.Element => (
           <li key={key} className="season">
-            <UpdateSeasonForm
-              season={season}
-              onDelete={handleDeleteSeason}
-              onUpdate={handleUpdateSeason}
-            />
+            <Link to={`/settings/seasons/${season.id}`}>✏️</Link>
+            <SeasonInfo season={season} />
           </li>
         ),
       )}

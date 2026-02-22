@@ -1,21 +1,19 @@
 import { JSX } from "react"
 import { Link, Route, Routes } from "react-router"
-import { AllQuestions, ImportQuestion } from "./Question"
-import { SeasonsView } from "./Season"
+import { QuestionsIndexView } from "./Question"
+import { SeasonsIndexView } from "./Season"
 import "./settings.css"
 
 export function SettingsIndex(): JSX.Element {
   return (
     <>
       <nav>
-        <Link to="/settings/questions">All questions</Link>
-        <Link to="/settings/questions/import">Import a question</Link>
+        <Link to="/settings/questions">Questions</Link>
         <Link to="/settings/seasons">Seasons</Link>
       </nav>
       <Routes>
-        <Route path="questions" Component={AllQuestions} />
-        <Route path="questions/import" Component={ImportQuestion} />
-        <Route path="seasons" Component={SeasonsView} />
+        <Route path="questions/*" Component={QuestionsIndexView} />
+        <Route path="seasons/*" Component={SeasonsIndexView} />
       </Routes>
     </>
   )

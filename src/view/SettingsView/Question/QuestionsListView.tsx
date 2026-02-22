@@ -1,10 +1,9 @@
 import { JSX, useEffect, useState } from "react"
-import { Question } from "@/model/Question"
+import { Question } from "@/model"
+import { QuestionView } from "@/view/SettingsView/Question/QuestionView"
 import { questionRepository } from "@/container"
-import { QuestionView } from "./QuestionView"
-import "./questions.css"
 
-export function AllQuestions(): JSX.Element {
+export function QuestionsListView(): JSX.Element {
   const [questions, setQuestions] = useState<Question[]>([])
 
   useEffect((): void => {
