@@ -2,7 +2,6 @@ import { InputEvent, JSX, useState } from "react"
 import { useNavigate } from "react-router"
 import { questionParser, storage } from "@/container"
 import { Question, QuestionDifficulty } from "@/model"
-import { VoidFunction } from "@/types"
 import "./questions.css"
 import { DifficultySelect } from "@/component/DifficultySelect"
 

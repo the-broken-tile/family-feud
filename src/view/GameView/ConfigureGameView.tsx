@@ -2,6 +2,7 @@ import { JSX, useEffect, useState } from "react"
 import { Game, Team } from "@/model"
 import { useNavigate } from "react-router"
 import {
+  gameManager,
   storage,
   teamRepository,
   ValidationError,
@@ -30,6 +31,7 @@ export function ConfigureGameView({ game }: Props): JSX.Element {
   }, [game])
 
   const handleStart: VoidFunction = (): void => {
+    gameManager.startRound(game)
     // setGame(game)
   }
 

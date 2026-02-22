@@ -1,6 +1,5 @@
 import { InputEvent, JSX, useState } from "react"
 import { QuestionDifficulty, Season } from "@/model"
-import { VoidFunction } from "@/types"
 import { RoundDefinition } from "@/model/RoundDefinition"
 import { storage, ValidationError, validator } from "@/container"
 import { Errors } from "@/component/Errors"

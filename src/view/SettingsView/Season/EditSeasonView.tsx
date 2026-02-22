@@ -7,7 +7,6 @@ import {
   storage,
 } from "@/container"
 import { RoundDefinitionEditTable } from "@/view/SettingsView/Season/RoundDefinitionEditTable"
-import { VoidFunction } from "@/types"
 
 export function EditSeasonView(): JSX.Element {
   const { id } = useParams<{ id: string }>()

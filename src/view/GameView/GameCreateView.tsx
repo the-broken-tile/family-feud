@@ -1,7 +1,6 @@
 import { ChangeEvent, JSX, useState } from "react"
 import { useNavigate } from "react-router"
 import { Game, Season } from "@/model"
-import { VoidFunction } from "@/types"
 import { seasonRepository, storage } from "@/container"
 
 export function GameCreateView(): JSX.Element {

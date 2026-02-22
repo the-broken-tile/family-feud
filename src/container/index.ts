@@ -36,7 +36,7 @@ const validator = new Validator([
   new RoundDefinitionValidator(),
   new ArrayValidator(),
 ])
-const gameFactory = new GameManager(questionRepository)
+const gameManager = new GameManager(questionRepository)
 
 // export type ValidationError
 
@@ -48,7 +48,7 @@ export {
   questionParser,
   seasonRepository,
   validator,
-  gameFactory,
+  gameManager,
   teamRepository,
   roundDefinitionRepository,
   ValidationError,
