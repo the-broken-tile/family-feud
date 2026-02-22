@@ -1,4 +1,4 @@
-import { Store } from "./Store"
+import { Store } from "."
 import { Season, SerializedSeason } from "@/model"
 
 export class SeasonRepository {

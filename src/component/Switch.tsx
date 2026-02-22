@@ -1,5 +1,5 @@
 import { JSX, ReactNode } from "react"
-import { v4 } from "uuid"
+import { generateId } from "@/container"
 
 import "./switch.css"
 
@@ -9,7 +9,7 @@ type Props = {
 }
 
 export function Switch({ label, children }: Props): JSX.Element {
-  const id: string = v4()
+  const id: string = generateId()
 
   return (
     <>

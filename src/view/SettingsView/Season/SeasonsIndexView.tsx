@@ -1,6 +1,6 @@
 import { JSX } from "react"
 import { Link, Route, Routes } from "react-router"
-import { SeasonsListView, EditSeasonView } from "."
+import { SeasonsListView, EditSeasonView, CreateSeasonView } from "."
 
 export function SeasonsIndexView(): JSX.Element {
   return (
@@ -10,6 +10,7 @@ export function SeasonsIndexView(): JSX.Element {
       </nav>
       <Routes>
         <Route path="/" Component={SeasonsListView} />
+        <Route path="/new" Component={CreateSeasonView} />
         <Route path="/:id" Component={EditSeasonView} />
       </Routes>
     </>

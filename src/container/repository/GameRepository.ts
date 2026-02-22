@@ -1,6 +1,5 @@
+import { Store, SeasonRepository } from "."
 import { Game, Season, SerializedGame } from "@/model"
-import { SeasonRepository } from "./SeasonRepository"
-import { Store } from "@/container/Store"
 
 type FindByPredicate = {
   ended?: boolean

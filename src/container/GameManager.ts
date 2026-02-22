@@ -1,5 +1,10 @@
 import { Game } from "@/model"
+import { QuestionRepository } from "@/container/repository"
 
 export class GameManager {
-  public start(game: Game): void {}
+  constructor(private questionRepository: QuestionRepository) {}
+
+  public startRound(game: Game): Game {
+    return new Game(game.season)
+  }
 }

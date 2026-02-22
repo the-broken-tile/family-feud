@@ -19,7 +19,6 @@ export function ConfigureGameView({ game }: Props): JSX.Element {
   // @todo change with RoundDefinition, read from Season first
   // const [rounds, setRounds] = useState<number>(3)
   const [errors, setErrors] = useState<ValidationError[]>([])
-  const navigate = useNavigate()
 
   useEffect(() => {
     const existingTeams: Team[] = teamRepository.findByGame(game)
@@ -44,12 +43,6 @@ export function ConfigureGameView({ game }: Props): JSX.Element {
 
     storage.persist(teams)
   }
-
-  // const handleRoundsInput = (e: ChangeEvent<HTMLInputElement>): void => {
-  //   setRounds(
-  //     Math.max(Math.min(Number.parseInt(e.currentTarget.value, 10), 10), 1),
-  //   )
-  // }
 
   const handleTeamNameChange = (index: number, name: string): void => {
     setTeams([
@@ -76,17 +69,6 @@ export function ConfigureGameView({ game }: Props): JSX.Element {
           ),
         )}
       </div>
-      {/*<div>*/}
-      {/*  Rounds:{" "}*/}
-      {/*  <input*/}
-      {/*    value={rounds}*/}
-      {/*    type="number"*/}
-      {/*    step={1}*/}
-      {/*    min={1}*/}
-      {/*    max={10}*/}
-      {/*    onChange={handleRoundsInput}*/}
-      {/*  />*/}
-      {/*</div>*/}
       <button type="submit">Save</button>{" "}
       <button type="button" onClick={handleStart}>
         Start

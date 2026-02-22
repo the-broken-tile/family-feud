@@ -11,6 +11,18 @@ export function GameListView(): JSX.Element {
     setGames(gameRepository.findBy({ ended: showEnded }))
   }, [showEnded])
 
+  const gameLinkLabel = (game: Game): string => {
+    if (game.started === undefined) {
+      return "Configure"
+    }
+
+    if (game.ended === undefined) {
+      return "Continue"
+    }
+
+    return "Show"
+  }
+
   return (
     <>
       <span>
@@ -53,9 +65,7 @@ export function GameListView(): JSX.Element {
               <tr key={game._id}>
                 <td>{game.season.name}</td>
                 <td>
-                  <Link to={`/game/${game._id}`}>
-                    {game.ended === undefined ? "Continue" : "Show"}
-                  </Link>
+                  <Link to={`/game/${game._id}`}>{gameLinkLabel(game)}</Link>
                 </td>
               </tr>
             ),

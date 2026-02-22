@@ -2,29 +2,21 @@ import { InputEvent, JSX, useState } from "react"
 import { QuestionDifficulty, Season } from "@/model"
 import { VoidFunction } from "@/types"
 import { RoundDefinition } from "@/model/RoundDefinition"
-import { RoundDefinitionForm } from "@/view/SettingsView/Season/RoundDefinitionForm"
-import { ValidationError, validator } from "@/container"
+import { storage, ValidationError, validator } from "@/container"
 import { Errors } from "@/component/Errors"
+import { useNavigate } from "react-router"
+import { RoundDefinitionEditTable } from "@/view/SettingsView/Season/RoundDefinitionEditTable"
 
-type Props = {
-  onSubmit: (season: Season) => void
-  onCancel: () => void
-}
-
-const initialRoundDefinition = (
-  difficulty: QuestionDifficulty = QuestionDifficulty.Easy,
-  answersCount: number = 5,
-  scoreMultiplier: number = 1,
-) => new RoundDefinition(difficulty, answersCount, scoreMultiplier)
-
-export function CreateSeasonForm({ onSubmit, onCancel }: Props): JSX.Element {
+export function CreateSeasonView(): JSX.Element {
   const [newSeasonName, setNewSeasonName] = useState<string>("")
   const [errors, setErrors] = useState<ValidationError[]>([])
   const [roundDefinitions, setRoundDefinitions] = useState<RoundDefinition[]>([
-    initialRoundDefinition(QuestionDifficulty.Easy, 8, 1),
-    initialRoundDefinition(QuestionDifficulty.Medium, 6, 1),
-    initialRoundDefinition(QuestionDifficulty.Hard, 5, 2),
+    RoundDefinition.initial(QuestionDifficulty.Easy, 8, 1),
+    RoundDefinition.initial(QuestionDifficulty.Medium, 6, 1),
+    RoundDefinition.initial(QuestionDifficulty.Hard, 5, 2),
   ])
+  const navigate = useNavigate()
+
   const handleUpdateNewSeasonName = (e: InputEvent<HTMLInputElement>): void => {
     setNewSeasonName(e.currentTarget.value)
   }
@@ -46,25 +38,32 @@ export function CreateSeasonForm({ onSubmit, onCancel }: Props): JSX.Element {
   }
 
   const handleSubmit: VoidFunction = (): void => {
-    const season: Season = new Season(newSeasonName, roundDefinitions)
-    const e: ValidationError[] = validator.validate(season)
+    const season: Season = new Season(newSeasonName)
+    const e: ValidationError[] = [
+      ...validator.validate(season),
+      ...validator.validate(roundDefinitions),
+    ]
     setErrors(e)
 
     if (e.length > 0) {
       return
     }
-    onSubmit(season)
+
+    storage.persist(season)
+    storage.persist(roundDefinitions)
+    storage.addMany(season, roundDefinitions)
+    navigate("/settings/seasons")
   }
 
   const handleAddRound: VoidFunction = (): void => {
     setRoundDefinitions((prev: RoundDefinition[]): RoundDefinition[] => [
       ...prev,
-      initialRoundDefinition(),
+      RoundDefinition.initial(),
     ])
   }
 
   return (
-    <form id="new-season-form" onSubmit={handleSubmit}>
+    <form className="season-edit-form" onSubmit={handleSubmit}>
       <section>
         <label htmlFor="season-name">Season name</label>
         <input
@@ -76,36 +75,16 @@ export function CreateSeasonForm({ onSubmit, onCancel }: Props): JSX.Element {
       </section>
       <div>Rounds</div>
       <section>
-        <table>
-          <thead>
-            <tr>
-              <th>Difficulty</th>
-              <th>Number answers</th>
-              <th>Score multiplier</th>
-              <th>&nbsp;</th>
-            </tr>
-          </thead>
-          <tbody>
-            {roundDefinitions.map(
-              (definition: RoundDefinition, key: number): JSX.Element => (
-                <RoundDefinitionForm
-                  key={key}
-                  definition={definition}
-                  onChange={handleRoundUpdate}
-                  onDelete={key === 0 ? undefined : handleDeleteRound}
-                />
-              ),
-            )}
-          </tbody>
-        </table>
+        <RoundDefinitionEditTable
+          roundDefinitions={roundDefinitions}
+          onChange={handleRoundUpdate}
+          onDelete={handleDeleteRound}
+        />
       </section>
       <section>
         <button type="submit">Create new season</button>
         <button type="button" onClick={handleAddRound}>
           Add round
-        </button>
-        <button type="button" onClick={onCancel}>
-          ╳
         </button>
       </section>
       <Errors errors={errors} />

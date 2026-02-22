@@ -1,5 +1,4 @@
-import { ValidatorInterface } from "@/container/ValidatorInterface"
-import { ValidationError } from "@/container/ValidationError"
+import { ValidatorInterface, ValidationError } from "."
 
 export class ArrayValidator implements ValidatorInterface {
   private validator!: ValidatorInterface

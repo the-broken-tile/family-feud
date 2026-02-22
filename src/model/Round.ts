@@ -1,6 +1,6 @@
-import { v4 } from "uuid"
 import { RoundAnswer, SerializedRoundAnswer } from "."
 import { Writeable } from "@/types"
+import { generateId } from "@/container"
 
 export type SerializedRound = {
   id: string
@@ -27,7 +27,7 @@ export class Round {
     public readonly activeTeamId: string | undefined = undefined,
     public readonly fails: number = 0,
   ) {
-    this.id = v4()
+    this.id = generateId()
     this.started = new Date()
   }
 

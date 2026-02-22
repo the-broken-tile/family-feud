@@ -1,4 +1,4 @@
-import { Store } from "@/container/Store"
+import { Store } from "."
 import { Game, SerializedTeam, Team } from "@/model"
 
 export class TeamRepository {

@@ -1,32 +1,14 @@
-import { JSX, useEffect, useState } from "react"
+import { JSX } from "react"
 import { Link } from "react-router"
 import { Season } from "@/model"
-import { seasonRepository, storage } from "@/container"
-import { CreateSeasonForm } from "@/view/SettingsView/Season/CreateSeasonForm"
+import { seasonRepository } from "@/container"
 import { SeasonInfo } from "@/view/SettingsView/Season/SeasonInfo"
 import "./seasons.css"
 
 export function SeasonsListView(): JSX.Element {
-  const [seasons, setSeasons] = useState<Season[]>([])
-  const [addingSeason, setAddingSeason] = useState<boolean>(false)
-
-  useEffect((): void => {
-    setSeasons(seasonRepository.findAll())
-  }, [])
-
-  const toggleSeasonCreation: VoidFunction = (): void => {
-    setAddingSeason((prev: boolean): boolean => !prev)
-  }
-
-  const handleAddNewSeason = (season: Season): void => {
-    storage.persist(season)
-    setSeasons([...seasons, season])
-    setAddingSeason(false)
-  }
-
   return (
     <ul>
-      {seasons.map(
+      {seasonRepository.findAll().map(
         (season: Season, key: number): JSX.Element => (
           <li key={key} className="season">
             <Link to={`/settings/seasons/${season._id}`}>✏️</Link>
@@ -35,12 +17,7 @@ export function SeasonsListView(): JSX.Element {
         ),
       )}
       <li>
-        {addingSeason ?
-          <CreateSeasonForm
-            onSubmit={handleAddNewSeason}
-            onCancel={toggleSeasonCreation}
-          />
-        : <button onClick={toggleSeasonCreation}>Create a new season</button>}
+        <Link to="/settings/seasons/new">Create a new season</Link>
       </li>
     </ul>
   )

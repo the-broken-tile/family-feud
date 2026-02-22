@@ -1,5 +1,5 @@
 import { JSX } from "react"
-import { ValidationError } from "@/container/ValidationError"
+import { ValidationError } from "@/container/validation"
 
 type Props = {
   errors: ValidationError[]

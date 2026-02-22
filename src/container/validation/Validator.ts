@@ -1,5 +1,4 @@
-import { ValidatorInterface } from "./ValidatorInterface"
-import { ValidationError } from "./ValidationError"
+import { ValidatorInterface, ValidationError } from "."
 
 export class Validator implements ValidatorInterface {
   constructor(private readonly validators: ValidatorInterface[]) {

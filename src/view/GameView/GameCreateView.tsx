@@ -1,8 +1,8 @@
 import { ChangeEvent, JSX, useState } from "react"
-import { Game, Season } from "@/model"
 import { useNavigate } from "react-router"
+import { Game, Season } from "@/model"
 import { VoidFunction } from "@/types"
-import { seasonRepository, storage, gameFactory } from "@/container"
+import { seasonRepository, storage } from "@/container"
 
 export function GameCreateView(): JSX.Element {
   const seasons: Season[] = seasonRepository.findAll()
@@ -17,18 +17,10 @@ export function GameCreateView(): JSX.Element {
   }
 
   const handleSubmit: VoidFunction = (): void => {
-    // const validationErrors: ValidationError[] = validator.validate(teams)
+    const game: Game = new Game(season)
+    storage.persist(game)
 
-    // setErrors(validationErrors)
-
-    // if (validationErrors.length > 0) {
-    //   return
-    // }
-
-    const g: Game = gameFactory.create(season)
-    storage.persist(g)
-
-    navigate(`/game/${g._id}`)
+    navigate(`/game/${game._id}`)
   }
 
   if (seasons.length === 0) {

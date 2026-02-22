@@ -1,5 +1,4 @@
-import { ValidatorInterface } from "@/container/ValidatorInterface"
-import { ValidationError } from "@/container/ValidationError"
+import { ValidatorInterface, ValidationError } from "."
 import { RoundDefinition } from "@/model/RoundDefinition"
 import config from "@/config.json"
 

@@ -1,4 +1,4 @@
-import { v4 } from "uuid"
+import { generateId } from "@/container"
 import { Writeable } from "@/types"
 
 export type SerializedAnswer = Record<string, any> & {
@@ -15,7 +15,7 @@ export class Answer {
     public readonly count: number,
     public readonly alt: string[] = [],
   ) {
-    this.id = v4()
+    this.id = generateId()
   }
 
   public static fromJSON(a: SerializedAnswer): Answer {

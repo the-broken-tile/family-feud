@@ -1,6 +1,5 @@
 import { Team } from "@/model"
-import { ValidatorInterface } from "./ValidatorInterface"
-import { ValidationError } from "./ValidationError"
+import { ValidatorInterface, ValidationError } from "."
 
 export class TeamValidator implements ValidatorInterface {
   public supports(value: any): boolean {
