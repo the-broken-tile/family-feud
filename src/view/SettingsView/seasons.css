@@ -1,0 +1,9 @@
+.season {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.season-name {
+  font-weight: bold;
+}

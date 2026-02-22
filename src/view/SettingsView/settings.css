@@ -19,12 +19,7 @@ nav {
   resize: vertical;
 }
 
-.toggle-answers {
-  display: none;
-}
-
-.answers {
-  display: none;
+.answers table {
   width: 100%;
   border: 1px solid var(--main-color);
   /*border-collapse: collapse;*/
@@ -32,7 +27,6 @@ nav {
 .answers tr, .answers td, .answers th {
   border: 1px solid var(--main-color);
 }
-
-.toggle-answers:checked + .answers {
-  display: table;
+.update-season-form {
+  display: inline-block;
 }

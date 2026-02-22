@@ -1,0 +1,6 @@
+[role="switch"], [role="switch"] + * {
+  display: none;
+}
+[role="switch"]:checked + * {
+  display: block;
+}

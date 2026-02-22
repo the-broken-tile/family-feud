@@ -1,18 +1,26 @@
-import { Answer } from "./Answer"
+import { Answer, SerializedAnswer } from "./Answer"
 import { Entity } from "./Entity"
 
+export type SerializedQuestion = Record<string, any> & {
+  id: string
+  text: string
+  answers: SerializedAnswer[]
+}
+
 export class Question extends Entity {
+  public readonly answers: Answer[]
   constructor(
     public readonly text: string,
-    public readonly answers: Answer[],
+    answers: Answer[],
+    id?: string,
   ) {
-    super()
+    super(id)
+    this.answers = answers.sort(
+      (a: Answer, b: Answer): number => b.count - a.count,
+    )
   }
 
-  public static fromJSON(q: Record<string, any>): Question {
-    const result: Question = new Question(q.text, q.answers)
-    Object.assign(result, q)
-
-    return result
+  public static fromJSON(q: SerializedQuestion): Question {
+    return new Question(q.text, q.answers.map(Answer.fromJSON), q.id)
   }
 }
