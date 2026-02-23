@@ -27,7 +27,7 @@ export function ConfigureGameView({ game }: Props): JSX.Element {
     setTeams(
       existingTeams.length > 0 ?
         existingTeams
-      : [new Team("", 0, game), new Team("", 0, game)],
+      : [new Team("Team 1", 0, game), new Team("Team 2", 0, game)],
     )
   }, [game])
 
@@ -35,7 +35,7 @@ export function ConfigureGameView({ game }: Props): JSX.Element {
     const round: Round = gameManager.startRound(game)
     storage.persist(game.start())
     storage.persist(round)
-    navigate(`/game/${game._id}`)
+    navigate(`/game/${game._id}`) // reload
   }
 
   const handleSave: VoidFunction = (): void => {

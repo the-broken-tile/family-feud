@@ -15,7 +15,7 @@ export function Switch({ label, children }: Props): JSX.Element {
     <>
       <label htmlFor={`toggle-${id}`}>{label}</label>
       <input type="checkbox" id={`toggle-${id}`} role="switch" />
-      {children}
+      <div>{children}</div>
     </>
   )
 }

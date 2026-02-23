@@ -29,6 +29,32 @@ export class Question extends Entity {
     this.created = new Date()
   }
 
+  public setDifficulty(difficulty: QuestionDifficulty): Question {
+    const q: Writeable<Question> = new Question(
+      this.text,
+      [...this.answers],
+      difficulty,
+    )
+
+    q._id = this._id
+    q.created = new Date(this.created)
+
+    return q
+  }
+
+  public setAnswers(answers: Answer[]): Question {
+    const q: Writeable<Question> = new Question(
+      this.text,
+      [...answers],
+      this.difficulty,
+    )
+
+    q._id = this._id
+    q.created = new Date(this.created)
+
+    return q
+  }
+
   public static fromJSON(q: SerializedQuestion): Question {
     const question: Writeable<Question> = new Question(
       q.text,

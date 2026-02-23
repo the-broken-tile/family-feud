@@ -20,4 +20,10 @@ export class QuestionParser {
 
     return new Answer(text, Number.parseInt(count), rest)
   }
+
+  public export(answers: Answer[]): string {
+    return answers
+      .map(a => `${a.text}\t${a.count}\t${a.alt.join(";")}`)
+      .join("\n")
+  }
 }

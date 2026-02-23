@@ -55,7 +55,7 @@ const gameManager = new GameManager(
   roundRepository,
 )
 
-const answerMatcher: AnswerMatcher = new AnswerMatcher(["a", "an", "the"])
+const answerMatcher: AnswerMatcher = new AnswerMatcher(["a", "an", "the", "to"])
 
 // export type ValidationError
 

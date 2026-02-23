@@ -2,6 +2,7 @@ import { JSX, useEffect, useState } from "react"
 import { Question } from "@/model"
 import { QuestionView } from "@/view/SettingsView/Question/QuestionView"
 import { questionRepository } from "@/container"
+import { Link } from "react-router"
 
 export function QuestionsListView(): JSX.Element {
   const [questions, setQuestions] = useState<Question[]>([])
@@ -15,7 +16,10 @@ export function QuestionsListView(): JSX.Element {
       {questions.map(
         (question: Question, key: number): JSX.Element => (
           <li key={key}>
-            <QuestionView question={question} />
+            <Link to={`/settings/questions/${question._id}`}>
+              {question.text}
+            </Link>
+            {/*<QuestionView question={question} />*/}
           </li>
         ),
       )}
