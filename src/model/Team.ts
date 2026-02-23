@@ -4,6 +4,7 @@ export type SerializedTeam = IdInterface & {
   name: string
   points: number
   _gameId: string
+  active: boolean | null
 }
 
 export class Team extends Entity {
@@ -11,6 +12,7 @@ export class Team extends Entity {
     public readonly name: string,
     public readonly points: number,
     public readonly game: Game,
+    public readonly active: boolean | null = null,
   ) {
     super()
   }
@@ -24,7 +26,7 @@ export class Team extends Entity {
   }
 
   public static fromJSON(t: SerializedTeam, game: Game): Team {
-    return new Team(t.name, t.points, game)
+    return new Team(t.name, t.points, game, t.active)
   }
 
   public toJSON(): SerializedTeam {
@@ -33,6 +35,7 @@ export class Team extends Entity {
       name: this.name,
       points: this.points,
       _gameId: this._gameId,
+      active: this.active,
     }
   }
 }

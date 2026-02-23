@@ -1,0 +1,84 @@
+.playing {
+  padding: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+}
+.playing nav {
+  display: none;
+}
+
+.playing #playing-area {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 20% 60% 20%;
+  grid-template-rows: 90% 10%;
+}
+
+.playing #playing-area > * {
+  /*padding-top: 3rem;*/
+}
+
+.playing #game-input {
+  text-align: center;
+  grid-column: 1 / span 3;
+}
+
+/*.team-info {*/
+/*  text-align: center;*/
+/*  position: absolute;*/
+/*  width: 25vw;*/
+/*  height: 33vh;*/
+/*}*/
+/*.team-info:nth-of-type(1) {*/
+/*  border: 1px solid blue;*/
+/*  left: 0;*/
+/*}*/
+/*.team-info:nth-of-type(2) {*/
+/*  border: 1px solid red;*/
+/*  right: 0;*/
+/*}*/
+.playing .question-view {
+  /*position: absolute;*/
+  width: 50vw;
+  height: 50vh;
+  border: 1px solid red;
+  /*left: 25vw;*/
+}
+
+.playing .answers {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr 1fr;
+  text-align: center;
+}
+.playing .badge {
+  display: inline-block;
+  color: white;
+  background-color: #051b78;
+  border-radius: 50%;
+  width: 1rem;
+  border: 1px solid white;
+}
+.playing .answer {
+  box-sizing: border-box;
+  min-height: 3rem;
+  background: #0441A1;
+  background: linear-gradient(0deg, rgba(4, 65, 161, 1) 0%, rgba(87, 199, 133, 1) 50%, rgba(111, 196, 247, 1) 100%);
+  display: block;
+  padding: 1rem;
+  width: 90%;
+  margin: auto;
+}
+
+.playing .glowing-box {
+  /*display: inline-block;*/
+  /*padding: 2rem;*/
+  /*background-color: #282828;*/
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.7), 0 0 40px rgba(0, 255, 255, 0.7),
+  0 0 60px rgba(0, 255, 255, 0.7);
+  transition: box-shadow 0.3s;
+}

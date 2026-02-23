@@ -7,6 +7,7 @@ import {
   Store,
   TeamRepository,
   RoundDefinitionRepository,
+  RoundRepository,
 } from "./repository"
 import {
   Validator,
@@ -17,6 +18,8 @@ import {
   ValidationError,
 } from "./validation"
 import { GameManager } from "./GameManager"
+import { RoundAnswerRepository } from "@/container/repository/RoundAnswerRepository"
+import { AnswerMatcher } from "@/container/AnswerMatcher"
 
 const storage: Store = new Store(window.localStorage)
 const questionRepository: QuestionRepository = new QuestionRepository(storage)
@@ -29,6 +32,10 @@ const gameRepository: GameRepository = new GameRepository(
 const teamRepository: TeamRepository = new TeamRepository(storage)
 const roundDefinitionRepository: RoundDefinitionRepository =
   new RoundDefinitionRepository(storage)
+const roundAnswerRepository: RoundAnswerRepository = new RoundAnswerRepository(
+  storage,
+  questionRepository,
+)
 
 const validator = new Validator([
   new TeamValidator(),
@@ -36,7 +43,19 @@ const validator = new Validator([
   new RoundDefinitionValidator(),
   new ArrayValidator(),
 ])
-const gameManager = new GameManager(questionRepository)
+
+const roundRepository: RoundRepository = new RoundRepository(
+  storage,
+  questionRepository,
+)
+
+const gameManager = new GameManager(
+  questionRepository,
+  roundDefinitionRepository,
+  roundRepository,
+)
+
+const answerMatcher: AnswerMatcher = new AnswerMatcher(["a", "an", "the"])
 
 // export type ValidationError
 
@@ -51,5 +70,8 @@ export {
   gameManager,
   teamRepository,
   roundDefinitionRepository,
+  roundRepository,
+  roundAnswerRepository,
+  answerMatcher,
   ValidationError,
 }

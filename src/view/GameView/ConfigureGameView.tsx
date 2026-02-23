@@ -1,5 +1,5 @@
 import { JSX, useEffect, useState } from "react"
-import { Game, Team } from "@/model"
+import { Game, Round, Team } from "@/model"
 import { useNavigate } from "react-router"
 import {
   gameManager,
@@ -20,6 +20,7 @@ export function ConfigureGameView({ game }: Props): JSX.Element {
   // @todo change with RoundDefinition, read from Season first
   // const [rounds, setRounds] = useState<number>(3)
   const [errors, setErrors] = useState<ValidationError[]>([])
+  const navigate = useNavigate()
 
   useEffect(() => {
     const existingTeams: Team[] = teamRepository.findByGame(game)
@@ -31,8 +32,10 @@ export function ConfigureGameView({ game }: Props): JSX.Element {
   }, [game])
 
   const handleStart: VoidFunction = (): void => {
-    gameManager.startRound(game)
-    // setGame(game)
+    const round: Round = gameManager.startRound(game)
+    storage.persist(game.start())
+    storage.persist(round)
+    navigate(`/game/${game._id}`)
   }
 
   const handleSave: VoidFunction = (): void => {

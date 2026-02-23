@@ -23,6 +23,14 @@ export class Game extends Entity {
     return this.season._id
   }
 
+  public start(): Game {
+    const game: Writeable<Game> = new Game(this.season)
+    game._id = this._id
+    game.started = new Date()
+
+    return game
+  }
+
   public static fromJSON(g: SerializedGame, season: Season): Game {
     const game: Writeable<Game> = new Game(season)
     game._id = g._id
@@ -36,9 +44,9 @@ export class Game extends Entity {
   public toJSON(): SerializedGame {
     return {
       _id: this._id,
-      created: this.created.toDateString(),
-      started: this.started?.toDateString(),
-      ended: this.ended?.toDateString(),
+      created: this.created.toISOString(),
+      started: this.started?.toISOString(),
+      ended: this.ended?.toISOString(),
       _seasonId: this._seasonId,
     }
   }

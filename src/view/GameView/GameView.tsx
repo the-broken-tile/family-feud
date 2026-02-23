@@ -3,6 +3,7 @@ import { useParams } from "react-router"
 import { Game } from "@/model"
 import { gameRepository } from "@/container"
 import { ConfigureGameView } from "@/view/GameView/ConfigureGameView"
+import { PlayView } from "@/view/PlayView"
 
 export function GameView(): JSX.Element {
   const [game, setGame] = useState<Game | null>(null)
@@ -24,5 +25,9 @@ export function GameView(): JSX.Element {
     return <ConfigureGameView game={game} />
   }
 
-  return <>{id}</>
+  if (game.ended !== undefined) {
+    return <>{id} is ended</>
+  }
+
+  return <PlayView game={game} />
 }
