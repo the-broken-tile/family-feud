@@ -17,7 +17,9 @@ export class RoundAnswerRepository {
   public findAllByRound(round: Round): RoundAnswer[] {
     const answers: RoundAnswer[] = this.store
       .findAll<SerializedRoundAnswer>(RoundAnswer.name)
+      .filter(a => a._roundId === round._id)
       .map(s => RoundAnswer.fromJSON(s, round))
+      .sort((b, a): number => b.number - a.number)
 
     if (answers.length > 0) {
       return answers
@@ -28,7 +30,7 @@ export class RoundAnswerRepository {
     const roundAnswers: RoundAnswer[] = question.answers
       .map(
         (a: Answer, i: number): RoundAnswer =>
-          new RoundAnswer(round, a.text, a.count, i + 1),
+          RoundAnswer.create(a, round, i + 1),
       )
       .slice(0, round.answersCount)
     this.store.persist(roundAnswers)

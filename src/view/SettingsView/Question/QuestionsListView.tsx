@@ -1,6 +1,5 @@
 import { JSX, useEffect, useState } from "react"
-import { Question } from "@/model"
-import { QuestionView } from "@/view/SettingsView/Question/QuestionView"
+import { Question, QuestionDifficulty } from "@/model"
 import { questionRepository } from "@/container"
 import { Link } from "react-router"
 
@@ -17,9 +16,8 @@ export function QuestionsListView(): JSX.Element {
         (question: Question, key: number): JSX.Element => (
           <li key={key}>
             <Link to={`/settings/questions/${question._id}`}>
-              {question.text}
+              ({QuestionDifficulty[question.difficulty]}) {question.text}
             </Link>
-            {/*<QuestionView question={question} />*/}
           </li>
         ),
       )}

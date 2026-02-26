@@ -23,6 +23,11 @@ export function GameListView(): JSX.Element {
     return "Show"
   }
 
+  const handleDeleteGame = (game: Game): void => {
+    gameRepository.delete(game)
+    setGames(games.filter(g => g._id !== game._id))
+  }
+
   return (
     <>
       <span>
@@ -57,6 +62,7 @@ export function GameListView(): JSX.Element {
           <tr>
             <th>Season</th>
             <th>ID</th>
+            <th>&nbsp;</th>
           </tr>
         </thead>
         <tbody>
@@ -66,6 +72,11 @@ export function GameListView(): JSX.Element {
                 <td>{game.season.name}</td>
                 <td>
                   <Link to={`/game/${game._id}`}>{gameLinkLabel(game)}</Link>
+                </td>
+                <td>
+                  <button type="button" onClick={() => handleDeleteGame(game)}>
+                    ❌
+                  </button>
                 </td>
               </tr>
             ),

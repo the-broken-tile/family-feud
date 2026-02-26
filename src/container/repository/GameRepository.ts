@@ -1,5 +1,7 @@
-import { Store, SeasonRepository } from "."
-import { Game, Season, SerializedGame } from "@/model"
+import { Store, SeasonRepository, RoundRepository, TeamRepository } from "."
+import { Game, Round, Season, SerializedGame } from "@/model"
+import { RoundAnswerRepository } from "@/container/repository/RoundAnswerRepository"
+import { roundAnswerRepository } from "@/container"
 
 type FindByPredicate = {
   ended?: boolean
@@ -10,6 +12,9 @@ export class GameRepository {
   constructor(
     private readonly seasonRepository: SeasonRepository,
     private readonly store: Store,
+    private readonly roundRepository: RoundRepository,
+    private readonly roundAnswerRepository: RoundAnswerRepository,
+    private readonly teamRepository: TeamRepository,
   ) {}
 
   public get(id: string): Game {
@@ -35,5 +40,15 @@ export class GameRepository {
 
       return match
     })
+  }
+
+  public delete(game: Game): void {
+    this.store.delete(game)
+    const rounds: Round[] = this.roundRepository.findAllByGame(game)
+    for (const round of rounds) {
+      this.store.delete(this.roundAnswerRepository.findAllByRound(round))
+    }
+    this.store.delete(rounds)
+    this.store.delete(this.teamRepository.findByGame(game))
   }
 }

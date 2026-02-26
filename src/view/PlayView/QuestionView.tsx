@@ -1,18 +1,22 @@
 import { JSX } from "react"
 import { Question, RoundAnswer } from "@/model"
-import { NumberBadge } from "@/view/PlayView/NumberBadge"
 import { AnswerView } from "@/view/PlayView/AnswerView"
 
 type Props = {
   question: Question
   answers: RoundAnswer[]
+  onClick: (answer: RoundAnswer) => void
 }
 
 type Transposed = (RoundAnswer | undefined)[]
 const NUMBER_OF_ROWS: number = 4
 const NUMBER_OF_COLUMNS: number = 2
 
-export function QuestionView({ question, answers }: Props): JSX.Element {
+export function QuestionView({
+  question,
+  answers,
+  onClick,
+}: Props): JSX.Element {
   const transpose = (a: RoundAnswer[]): Transposed => {
     const result: Transposed = []
 
@@ -32,9 +36,15 @@ export function QuestionView({ question, answers }: Props): JSX.Element {
     <div className="question-view">
       {question.text}
       <div className="answers">
-        {transposed.map((a, key: number) => (
-          <AnswerView answer={a} key={key} />
-        ))}
+        {transposed.map(
+          (a: RoundAnswer | undefined, key: number): JSX.Element => (
+            <AnswerView
+              answer={a}
+              key={key}
+              onClick={(): boolean | void => a !== undefined && onClick(a)}
+            />
+          ),
+        )}
       </div>
     </div>
   )

@@ -3,6 +3,7 @@ import {
   QuestionRepository,
   RoundDefinitionRepository,
   RoundRepository,
+  Store,
 } from "@/container/repository"
 import { pickRandom } from "@/container/pickRandom"
 
@@ -11,27 +12,47 @@ export class GameManager {
     private questionRepository: QuestionRepository,
     private roundDefinitionRepository: RoundDefinitionRepository,
     private roundRepository: RoundRepository,
+    private readonly storage: Store,
   ) {}
 
-  public startRound(game: Game): Round {
-    const definitions: RoundDefinition[] =
-      this.roundDefinitionRepository.findAllByGame(game)
+  public startGame(game: Game): Round[] {
+    const [firstRound, ...rounds] = this.createRounds(game)
 
-    const previousQuestionIds: string[] = this.roundRepository
+    return [firstRound.start(), ...rounds]
+  }
+
+  public endGame(game: Game): Game {
+    const g: Game = game.end()
+    this.storage.persist(g)
+
+    return g
+  }
+
+  private createRounds(game: Game): Round[] {
+    // previousQuestionIds -> from other games in the season
+    let questions: Question[] = this.questionRepository.findAll()
+    // .filter(q => !previousQuestionIds.includes(q._id))
+
+    return this.roundDefinitionRepository
       .findAllByGame(game)
-      .map(r => r._questionId)
-    const definition: RoundDefinition = definitions[previousQuestionIds.length]
+      .map((definition: RoundDefinition): Round => {
+        const questionsForDifficulty = questions.filter(
+          (q: Question): boolean => q.difficulty === definition.difficulty,
+        )
 
-    const questions: Question[] = this.questionRepository
-      .findAll()
-      .filter(q => !previousQuestionIds.includes(q._id))
-      .filter(q => q.difficulty === definition.difficulty) // @todo move to repo
+        if (questionsForDifficulty.length === 0) {
+          throw new Error("Not enough questions found.")
+        }
 
-    return new Round(
-      game,
-      pickRandom<Question>(questions),
-      definition.scoreMultiplier,
-      definition.answersCount,
-    )
+        const question: Question = pickRandom<Question>(questionsForDifficulty)
+        questions = questions.filter(q => q._id !== question._id)
+
+        return new Round(
+          game,
+          question,
+          definition.scoreMultiplier,
+          definition.answersCount,
+        )
+      })
   }
 }

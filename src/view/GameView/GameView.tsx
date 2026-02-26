@@ -21,13 +21,21 @@ export function GameView(): JSX.Element {
     return <></>
   }
 
+  const onGameStart = (g: Game): void => {
+    setGame(g)
+  }
+
+  const onGameEnd = (g: Game): void => {
+    setGame(g)
+  }
+
   if (game.started === undefined) {
-    return <ConfigureGameView game={game} />
+    return <ConfigureGameView game={game} onStart={onGameStart} />
   }
 
   if (game.ended !== undefined) {
     return <>{id} is ended</>
   }
 
-  return <PlayView game={game} />
+  return <PlayView game={game} onEnd={onGameEnd} />
 }

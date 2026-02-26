@@ -25,9 +25,7 @@ export function EditSeasonView(): JSX.Element {
   }, [season])
 
   const handleDelete: VoidFunction = (): void => {
-    storage.delete(season)
-    storage.delete(roundDefinitions) // @todo assert these are deleted
-    storage.removeManyToMany(season)
+    seasonRepository.delete(season)
     navigate("/settings/seasons")
   }
 

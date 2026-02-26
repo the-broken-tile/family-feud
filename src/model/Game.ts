@@ -31,6 +31,14 @@ export class Game extends Entity {
     return game
   }
 
+  public end(): Game {
+    const game: Writeable<Game> = new Game(this.season)
+    game._id = this._id
+    game.ended = new Date()
+
+    return game
+  }
+
   public static fromJSON(g: SerializedGame, season: Season): Game {
     const game: Writeable<Game> = new Game(season)
     game._id = g._id

@@ -20,23 +20,23 @@ import {
 import { GameManager } from "./GameManager"
 import { RoundAnswerRepository } from "@/container/repository/RoundAnswerRepository"
 import { AnswerMatcher } from "@/container/AnswerMatcher"
+import { RoundManager } from "@/container/RoundManager"
+import { Engine } from "@/container/Engine"
 
 const storage: Store = new Store(window.localStorage)
 const questionRepository: QuestionRepository = new QuestionRepository(storage)
 const questionParser: QuestionParser = new QuestionParser()
-const seasonRepository: SeasonRepository = new SeasonRepository(storage)
-const gameRepository: GameRepository = new GameRepository(
-  seasonRepository,
-  storage,
-)
 const teamRepository: TeamRepository = new TeamRepository(storage)
 const roundDefinitionRepository: RoundDefinitionRepository =
   new RoundDefinitionRepository(storage)
+const seasonRepository: SeasonRepository = new SeasonRepository(
+  storage,
+  roundDefinitionRepository,
+)
 const roundAnswerRepository: RoundAnswerRepository = new RoundAnswerRepository(
   storage,
   questionRepository,
 )
-
 const validator = new Validator([
   new TeamValidator(),
   new SeasonValidator(),
@@ -49,18 +49,40 @@ const roundRepository: RoundRepository = new RoundRepository(
   questionRepository,
 )
 
+const gameRepository: GameRepository = new GameRepository(
+  seasonRepository,
+  storage,
+  roundRepository,
+  roundAnswerRepository,
+  teamRepository,
+)
+
 const gameManager = new GameManager(
   questionRepository,
   roundDefinitionRepository,
   roundRepository,
+  storage,
 )
 
+const roundManager: RoundManager = new RoundManager(
+  storage,
+  roundRepository,
+  gameManager,
+)
 const answerMatcher: AnswerMatcher = new AnswerMatcher(["a", "an", "the", "to"])
+
+const engine: Engine = new Engine(
+  gameManager,
+  roundManager,
+  storage,
+  answerMatcher,
+)
 
 // export type ValidationError
 
 export {
   generateId,
+  engine,
   storage,
   gameRepository,
   questionRepository,
@@ -73,5 +95,6 @@ export {
   roundRepository,
   roundAnswerRepository,
   answerMatcher,
+  roundManager,
   ValidationError,
 }

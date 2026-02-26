@@ -19,6 +19,15 @@ export class RoundRepository {
   }
 
   public findActiveByGame(game: Game): Round {
-    return this.findAllByGame(game).find(r => r.ended === undefined)!
+    return this.findAllByGame(game).find(
+      r => r.ended === undefined && r.started !== undefined,
+    )!
+  }
+
+  public findNextRound(round: Round): Round | undefined {
+    const allRounds: Round[] = this.findAllByGame(round.game)
+    const i: number = allRounds.findIndex(r => r._id === round._id) + 1
+
+    return allRounds[i]
   }
 }
