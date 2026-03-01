@@ -15,9 +15,11 @@ export class Engine {
 
   public startGame(game: Game): Game {
     const g: Game = game.start()
-    const rounds: Round[] = this.gameManager.startGame(game)
+    const [round, ...rounds]: Round[] = this.gameManager.startGame(game)
 
+    round.start()
     this.storage.persist(rounds)
+    this.storage.persist(round)
     this.storage.persist(g)
 
     return g

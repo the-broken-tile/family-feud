@@ -57,92 +57,46 @@ export class Round extends Entity {
     round.phase = r.phase as RoundPhase
     round.questionShown = r.questionShown
 
-    return round
+    return round as Round
   }
 
   public addFail(word: string): Round {
-    const r: Writeable<Round> = new Round(
-      this.game,
-      this.question,
-      this.scoreMultiplier,
-      this.answersCount,
-    )
-
-    r.fails = [...this.fails, word]
-    if (r.fails.length === 3) {
-      r.phase = RoundPhase.Stealing
-    } else if (r.fails.length === 4) {
-      r.phase = RoundPhase.Revealing
+    let phase: RoundPhase = this.phase
+    if (this.fails.length === 2) {
+      phase = RoundPhase.Stealing
+    } else if (this.fails.length === 3) {
+      phase = RoundPhase.Revealing
     }
-    r.startingTeamId = this.startingTeamId
-    r._id = this._id
-    r.started = this.started
-    r.phase = this.phase
-    r.questionShown = this.questionShown
 
-    return r
+    return this.update({
+      fails: [...this.fails, word],
+      phase,
+    })
   }
 
   public removeFail(word: string): Round {
-    const r: Writeable<Round> = new Round(
-      this.game,
-      this.question,
-      this.scoreMultiplier,
-      this.answersCount,
-    )
-
-    r.fails = this.fails.filter(w => w !== word)
-    r.startingTeamId = this.startingTeamId
-    r._id = this._id
-    r.started = this.started
-    r.phase = this.phase
-    r.questionShown = this.questionShown
-
-    if (this.fails.length === 3) {
-      // Revert to playing
-      r.phase = RoundPhase.Playing
-    }
-
-    return r
+    return this.update({
+      fails: this.fails.filter(w => w !== word),
+      // Revert back to playing, if needed.
+      phase: this.fails.length === 3 ? this.phase : RoundPhase.Playing,
+    })
   }
 
   public start(): Round {
-    const r: Writeable<Round> = new Round(
-      this.game,
-      this.question,
-      this.scoreMultiplier,
-      this.answersCount,
-    )
-
-    r.fails = [...this.fails]
-    r.startingTeamId = this.startingTeamId
-    r._id = this._id
-    r.started = new Date()
-    r.phase = RoundPhase.Initial
-
-    return r
+    return this.update({
+      phase: RoundPhase.Initial,
+      started: new Date().toISOString(),
+    })
   }
 
   public setPhase(phase: RoundPhase): Round {
-    const r: Writeable<Round> = new Round(
-      this.game,
-      this.question,
-      this.scoreMultiplier,
-      this.answersCount,
-    )
-
-    r.fails = [...this.fails]
-    r.startingTeamId = this.startingTeamId
-    r._id = this._id
-    r.started = this.started
-    r.phase = phase
-    r.questionShown = this.questionShown
-
-    if (phase === RoundPhase.Finished) {
-      r.ended = new Date()
-    }
-
-    return r
+    return this.update({
+      phase,
+      ended:
+        phase === RoundPhase.Finished ?
+          new Date().toISOString()
+        : this.ended?.toISOString(),
+    })
   }
 
   public get _gameId(): string {
@@ -163,5 +117,35 @@ export class Round extends Entity {
       phase: this.phase,
       questionShown: this.questionShown,
     }
+  }
+
+  private update(payload: Partial<SerializedRound>): Round {
+    const r: Writeable<Round> = new Round(
+      this.game,
+      this.question,
+      payload.scoreMultiplier ?? this.scoreMultiplier,
+      payload.answersCount ?? this.answersCount,
+    )
+    r._id = this._id
+
+    if (payload.hasOwnProperty("started")) {
+      r.started =
+        payload.started === undefined ? undefined : new Date(payload.started)
+    } else {
+      r.started = this.started
+    }
+
+    if (payload.hasOwnProperty("ended")) {
+      r.ended =
+        payload.ended === undefined ? undefined : new Date(payload.ended)
+    } else {
+      r.ended = this.ended
+    }
+    r.startingTeamId = payload.startingTeamId ?? this.startingTeamId
+    r.fails = payload.fails ?? this.fails
+    r.phase = (payload.phase ?? this.phase) as RoundPhase
+    r.questionShown = payload.questionShown ?? this.questionShown
+
+    return r as Round
   }
 }

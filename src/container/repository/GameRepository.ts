@@ -35,7 +35,7 @@ export class GameRepository {
       }
 
       if (predicate.season !== undefined) {
-        match &&= g.season === predicate.season
+        match &&= g.season._id === predicate.season._id
       }
 
       return match

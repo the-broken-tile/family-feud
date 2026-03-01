@@ -4,12 +4,17 @@ import { Writeable } from "@/types"
 
 export type SerializedSeason = IdInterface & {
   name: string
+  totalGames?: number
+  started?: string
 }
 
 /**
  * Season is a group of games that shouldn't have the same questions repeated between them.
+ * If totalGames is set, all of them will be created when the season is started.
  */
 export class Season extends Entity {
+  public readonly totalGames?: number = undefined
+  public readonly started?: Date = undefined
   constructor(public readonly name: string) {
     super()
   }
@@ -17,14 +22,33 @@ export class Season extends Entity {
   public static fromJSON(s: SerializedSeason): Season {
     const season: Writeable<Season> = new Season(s.name)
     season._id = s._id
+    season.totalGames = s.totalGames
+    season.started = s.started ? new Date(s.started) : undefined
 
-    return season
+    return season as Season
   }
 
-  public setName(name: string): Season {
-    const season: Writeable<Season> = new Season(name)
+  public update(payload: Partial<SerializedSeason>): Season {
+    const season: Writeable<Season> = new Season(payload.name ?? this.name)
     season._id = this._id
 
-    return season
+    season.totalGames =
+      payload.hasOwnProperty("totalGames") ?
+        payload.totalGames
+      : this.totalGames
+    if (payload.hasOwnProperty("started")) {
+      season.started =
+        payload.started === undefined ? undefined : new Date(payload.started)
+    } else {
+      season.started = this.started
+    }
+
+    return season as Season
+  }
+
+  public start(): Season {
+    return this.update({
+      started: new Date().toISOString(),
+    })
   }
 }

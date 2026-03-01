@@ -16,9 +16,7 @@ export class GameManager {
   ) {}
 
   public startGame(game: Game): Round[] {
-    const [firstRound, ...rounds] = this.createRounds(game)
-
-    return [firstRound.start(), ...rounds]
+    return this.createRounds(game)
   }
 
   public endGame(game: Game): Game {

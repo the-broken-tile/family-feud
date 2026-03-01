@@ -171,6 +171,9 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
         <div>Points: {getPoints()}</div>
       </div>
       <TeamView team={teams[1]} onClick={(): void => handleTeamClick(1)} />
+      <span id="question-id">
+        <span>{round.question._id}</span>
+      </span>
       <GameInput onSubmit={handleSubmit} />
       <span
         id="admin-mode"

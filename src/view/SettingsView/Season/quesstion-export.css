@@ -1,0 +1,28 @@
+
+.question-export ul {
+  list-style-type: none;
+}
+.question-export .count {
+  text-align: right;
+}
+
+.question-export .header {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.question-export table {
+  margin: 1rem auto;
+}
+
+@media print {
+  .question-export nav {
+    display: none;
+  }
+
+  .question-export table {
+    page-break-after: always;
+  }
+}

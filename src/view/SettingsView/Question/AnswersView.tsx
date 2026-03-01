@@ -3,7 +3,7 @@ import { Answer } from "@/model"
 
 type Props = {
   answer: Answer
-  onChange: (answer: Answer) => void
+  onChange?: (answer: Answer) => void
 }
 
 export function AnswersView({ answer, onChange }: Props): JSX.Element {
@@ -19,20 +19,24 @@ export function AnswersView({ answer, onChange }: Props): JSX.Element {
   }
 
   const handleSubmit: VoidFunction = (): void => {
-    onChange(answer.setAlt(alt.map(a => a.trim())).setText(text))
+    onChange && onChange(answer.setAlt(alt.map(a => a.trim())).setText(text))
   }
 
   return (
     <>
       <td>
-        <input value={text} onInput={onTextInput} />
+        {onChange ?
+          <input value={text} onInput={onTextInput} />
+        : <>{text}</>}
       </td>
-      <td>{answer.count}</td>
+      <td className="count">{answer.count}</td>
       <td>
-        <form onSubmit={handleSubmit}>
-          <input value={alt.join(";")} onInput={onAltInput} />
-          <button type="submit">Save</button>
-        </form>
+        {onChange ?
+          <form onSubmit={handleSubmit}>
+            <input value={alt.join(";")} onInput={onAltInput} />
+            <button type="submit">Save</button>
+          </form>
+        : <>{alt.join(";")} </>}
       </td>
     </>
   )

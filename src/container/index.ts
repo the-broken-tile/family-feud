@@ -8,6 +8,8 @@ import {
   TeamRepository,
   RoundDefinitionRepository,
   RoundRepository,
+  SeasonQuestionRepository,
+  RoundAnswerRepository,
 } from "./repository"
 import {
   Validator,
@@ -18,10 +20,11 @@ import {
   ValidationError,
 } from "./validation"
 import { GameManager } from "./GameManager"
-import { RoundAnswerRepository } from "@/container/repository/RoundAnswerRepository"
 import { AnswerMatcher } from "@/container/AnswerMatcher"
 import { RoundManager } from "@/container/RoundManager"
 import { Engine } from "@/container/Engine"
+import { SeasonManager } from "@/container/SeasonManager"
+import config from "@/config.json"
 
 const storage: Store = new Store(window.localStorage)
 const questionRepository: QuestionRepository = new QuestionRepository(storage)
@@ -57,10 +60,24 @@ const gameRepository: GameRepository = new GameRepository(
   teamRepository,
 )
 
+const seasonQuestionRepository: SeasonQuestionRepository =
+  new SeasonQuestionRepository(
+    questionRepository,
+    gameRepository,
+    roundRepository,
+  )
+
 const gameManager = new GameManager(
   questionRepository,
   roundDefinitionRepository,
   roundRepository,
+  storage,
+)
+
+const seasonManager: SeasonManager = new SeasonManager(
+  gameManager,
+  questionRepository,
+  roundDefinitionRepository,
   storage,
 )
 
@@ -69,7 +86,7 @@ const roundManager: RoundManager = new RoundManager(
   roundRepository,
   gameManager,
 )
-const answerMatcher: AnswerMatcher = new AnswerMatcher(["a", "an", "the", "to"])
+const answerMatcher: AnswerMatcher = new AnswerMatcher(config.ignoredWords)
 
 const engine: Engine = new Engine(
   gameManager,
@@ -77,8 +94,6 @@ const engine: Engine = new Engine(
   storage,
   answerMatcher,
 )
-
-// export type ValidationError
 
 export {
   generateId,
@@ -88,6 +103,7 @@ export {
   questionRepository,
   questionParser,
   seasonRepository,
+  seasonQuestionRepository,
   validator,
   gameManager,
   teamRepository,
@@ -96,5 +112,6 @@ export {
   roundAnswerRepository,
   answerMatcher,
   roundManager,
+  seasonManager,
   ValidationError,
 }

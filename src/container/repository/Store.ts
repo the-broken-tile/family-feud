@@ -84,12 +84,14 @@ export class Store {
     this.storage.setItem(`${PREFIX}${MANY_TO_MANY}`, JSON.stringify(existing))
   }
 
-  public removeManyToMany(model: Entity, childrenIds?: string[]): void {
+  public removeManyToMany(model: Entity, children?: Entity[]): void {
     const existing: Record<string, string[]> = this.getManyToMany()
-    if (childrenIds !== undefined) {
+    if (children !== undefined) {
       if (existing[model._id]) {
+        const ids: string[] = children.map((e: Entity): string => e._id)
+
         existing[model._id] = existing[model._id].filter(
-          c => !childrenIds.includes(c),
+          (c: string): boolean => !ids.includes(c),
         )
       }
     } else {

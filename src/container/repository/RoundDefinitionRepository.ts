@@ -23,6 +23,7 @@ export class RoundDefinitionRepository {
     }
 
     const all: RoundDefinition[] = this.findAll()
+
     return all.filter((r: RoundDefinition): boolean => ids.includes(r._id))
   }
 

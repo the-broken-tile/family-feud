@@ -6,14 +6,36 @@ type Props = {
   showWords: boolean
 }
 
+const MAX = 3
+
 export function FailsInfo({ fails, onClick, showWords }: Props): JSX.Element {
-  // @todo fourth fail should appear somewhere else.
-  // @todo maybe move fails over the active team.
+  const fillFails = (): (string | undefined)[] => {
+    const r: (string | undefined)[] = []
+    for (let i: number = 0; i < MAX; i++) {
+      r.push(fails[i] ?? undefined)
+    }
+
+    return r
+  }
+  const filledFails: (string | undefined)[] = fillFails()
+
+  const handleClick = (word: string | undefined): void => {
+    if (word === undefined) {
+      return
+    }
+
+    onClick(word)
+  }
+
   return (
     <div id="fails">
-      {fails.map(
-        (s: string, key: number): JSX.Element => (
-          <span className="fail" key={key} onClick={(): void => onClick(s)}>
+      {filledFails.map(
+        (s: string | undefined, key: number): JSX.Element => (
+          <span
+            className={`fail ${s !== undefined ? "failed" : ""}`}
+            key={key}
+            onClick={(): void => handleClick(s)}
+          >
             <span className="cross">❌</span>
             {showWords && s}
           </span>
