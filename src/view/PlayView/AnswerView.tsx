@@ -18,7 +18,7 @@ export function AnswerView({ answer, onClick }: Props): JSX.Element {
     >
       {answer.revealed ?
         <>
-          <span>{answer.answer}</span>
+          <span className="answer-text">{answer.answer}</span>
           <span>{answer.count}</span>
         </>
       : <NumberBadge number={answer.number} />}

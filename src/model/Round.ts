@@ -74,9 +74,9 @@ export class Round extends Entity {
     })
   }
 
-  public removeFail(word: string): Round {
+  public removeFail(...word: string[]): Round {
     return this.update({
-      fails: this.fails.filter(w => w !== word),
+      fails: this.fails.filter(w => !word.includes(w)),
       // Revert back to playing, if needed.
       phase: this.fails.length === 3 ? this.phase : RoundPhase.Playing,
     })
@@ -117,6 +117,12 @@ export class Round extends Entity {
       phase: this.phase,
       questionShown: this.questionShown,
     }
+  }
+
+  public showQuestion(show: boolean = true): Round {
+    return this.update({
+      questionShown: show,
+    })
   }
 
   private update(payload: Partial<SerializedRound>): Round {

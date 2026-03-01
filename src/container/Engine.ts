@@ -65,7 +65,7 @@ export class Engine {
     answers: RoundAnswer[],
     round: Round,
     teams: Team[],
-  ): [Round, RoundAnswer[], Team[]] {
+  ): [Round, RoundAnswer[], Team[], boolean] {
     const foundAnswer: RoundAnswer | undefined = answers
       .filter((a: RoundAnswer): boolean => !a.revealed)
       .find((a: RoundAnswer): boolean =>
@@ -87,7 +87,7 @@ export class Engine {
       // @todo play music
       // @todo check if all revealed
 
-      return [round, roundAnswers, teams]
+      return [round, roundAnswers, teams, true]
     }
 
     const [r, t] = this.handleFailAdded(round.addFail(word), teams)
@@ -97,7 +97,7 @@ export class Engine {
     this.storage.persist(r)
     this.storage.persist(t)
 
-    return [r, answers, t]
+    return [r, answers, t, false]
   }
 
   private checkAndEndRevealing(round: Round, answers: RoundAnswer[]): Round {

@@ -5,5 +5,9 @@ type Props = {
 }
 
 export function NumberBadge({ number }: Props): JSX.Element {
-  return <span className="badge">{number}</span>
+  return (
+    <span className="badge">
+      <span>{number}</span>
+    </span>
+  )
 }

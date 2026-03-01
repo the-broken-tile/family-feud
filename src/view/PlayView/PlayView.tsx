@@ -1,7 +1,6 @@
 import { JSX, useEffect, useState } from "react"
 import { Game, Round, RoundAnswer, Team } from "@/model"
 import {
-  answerMatcher,
   engine,
   roundAnswerRepository,
   roundManager,
@@ -11,13 +10,17 @@ import {
   teamRepository,
 } from "@/container"
 import { TeamView } from "@/view/PlayView/TeamView"
-import "./play.css"
-import { QuestionView } from "@/view/PlayView/QuestionView"
 import { useBodyClassName } from "@/hooks/BodyClassNameContext"
 import { Loading } from "@/component/Loading"
 import { GameInput } from "@/view/PlayView/GameInput"
 import { FailsInfo } from "@/view/PlayView/FailsInfo"
 import { RoundPhase } from "@/model/RoundPhase"
+import { AnswersView } from "./AnswersView"
+import { PointsView } from "@/view/PlayView/PointsView"
+import { QuestionView } from "@/view/PlayView/QuestionView"
+import { SoundEffects, useSoundEffects } from "@/view/PlayView/useSoundEffects"
+import "./play.css"
+import fullscreen from "./media/fullscreen.svg"
 
 type Props = {
   game: Game
@@ -29,17 +32,22 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   const [round, setRound] = useState<Round | null>(null)
   const [answers, setAnswers] = useState<RoundAnswer[]>([])
   const [adminMode, setAdminMode] = useState<boolean>(false)
+  const [maxFails, setMaxFails] = useState<number>(1)
+  const soundEffects: SoundEffects = useSoundEffects()
 
   useBodyClassName("playing", settings.get<string>("theme") ?? "default")
 
+  // Find teams by game.
   useEffect((): void => {
     setTeams(teamRepository.findByGame(game))
   }, [game])
 
+  // Set current round by game.
   useEffect((): void => {
     setRound(roundRepository.findActiveByGame(game))
   }, [game])
 
+  // Find questions by round.
   useEffect((): void => {
     if (round === null) {
       return
@@ -48,6 +56,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     setAnswers(roundAnswerRepository.findAllByRound(round))
   }, [round])
 
+  // Update round based on number of fails
   useEffect((): void => {
     if (round === null || round.fails.length < 3 || teams === null) {
       return
@@ -71,6 +80,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     // @todo on successful guess with 3 fails - end round?
   }, [round?.fails])
 
+  // Update round when all answers were found.
   useEffect((): void => {
     if (
       round === null ||
@@ -83,6 +93,22 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     setRound(roundManager.completeRound(round))
   }, [answers, round])
 
+  // Update max fails displayed, based on phase/whether there is an active team
+  // Only for display purposes.
+  useEffect((): void => {
+    if (teams === null) {
+      return
+    }
+
+    if (teams.every(t => !t.active)) {
+      setMaxFails(1)
+
+      return
+    }
+
+    return setMaxFails(3)
+  }, [teams])
+
   if (round === null || teams === null) {
     return <Loading />
   }
@@ -92,7 +118,18 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   }
 
   const handleSubmit = (input: string): void => {
-    const [r, roundAnswers, t] = engine.attempt(input, answers, round, teams)
+    const [r, roundAnswers, t, success] = engine.attempt(
+      input,
+      answers,
+      round,
+      teams,
+    )
+
+    if (success) {
+      soundEffects.success()
+    } else {
+      soundEffects.buzz()
+    }
 
     setAnswers(roundAnswers)
     setRound(r)
@@ -141,7 +178,9 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
 
     // Initial selection:
     selectActiveTeam(index)
-    const r: Round = round.setPhase(RoundPhase.Playing)
+    const r: Round = round
+      .setPhase(RoundPhase.Playing)
+      .removeFail(...round.fails)
     setRound(r)
     storage.persist(r)
   }
@@ -153,36 +192,67 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     setAnswers(a)
   }
 
+  const handleShowQuestion: VoidFunction = (): void => {
+    if (round.questionShown && !adminMode) {
+      return
+    }
+
+    const r: Round = round.showQuestion(adminMode ? !round.questionShown : true)
+    setAdminMode(false)
+    setRound(r)
+    storage.persist(r)
+  }
+
+  const toggleFullscreen: VoidFunction = (): void => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen()
+
+      return
+    }
+
+    document.body.requestFullscreen()
+  }
+
   return (
     <div id="playing-area">
-      <TeamView team={teams[0]} onClick={(): void => handleTeamClick(0)}>
-        {round.phase}
-      </TeamView>
+      <TeamView team={teams[0]} onClick={(): void => handleTeamClick(0)} />
       <div>
-        <FailsInfo
-          fails={round.fails}
-          onClick={handleFailClick}
-          showWords={adminMode}
-        />
-        <QuestionView
-          question={round.question}
-          answers={answers}
-          onClick={handleAnswerClick}
-        />
-        <div>Points: {getPoints()}</div>
+        <div className="board-view">
+          <FailsInfo
+            fails={round.fails}
+            onClick={handleFailClick}
+            showWords={adminMode}
+            max={maxFails}
+          />
+          <PointsView points={getPoints()} />
+          <AnswersView answers={answers} onClick={handleAnswerClick} />
+          <QuestionView
+            question={round.question.text}
+            visible={round.questionShown}
+            onClick={handleShowQuestion}
+          />
+        </div>
       </div>
       <TeamView team={teams[1]} onClick={(): void => handleTeamClick(1)} />
       <span id="question-id">
         <span>{round.question._id}</span>
       </span>
       <GameInput onSubmit={handleSubmit} />
-      <span
-        id="admin-mode"
-        onClick={toggleAdmin}
-        className={adminMode ? "active" : ""}
-      >
-        ⚙️
-      </span>
+      <div className="settings">
+        <img
+          id="fullscreen"
+          src={fullscreen}
+          alt="fullscreen"
+          onClick={toggleFullscreen}
+        />
+        <span
+          id="admin-mode"
+          onClick={toggleAdmin}
+          className={adminMode ? "active" : ""}
+        >
+          ⚙️
+        </span>
+      </div>
     </div>
   )
 }

@@ -4,14 +4,18 @@ type Props = {
   fails: string[]
   onClick: (word: string) => void
   showWords: boolean
+  max: number
 }
 
-const MAX = 3
-
-export function FailsInfo({ fails, onClick, showWords }: Props): JSX.Element {
+export function FailsInfo({
+  fails,
+  onClick,
+  showWords,
+  max,
+}: Props): JSX.Element {
   const fillFails = (): (string | undefined)[] => {
     const r: (string | undefined)[] = []
-    for (let i: number = 0; i < MAX; i++) {
+    for (let i: number = 0; i < max; i++) {
       r.push(fails[i] ?? undefined)
     }
 
@@ -37,7 +41,7 @@ export function FailsInfo({ fails, onClick, showWords }: Props): JSX.Element {
             onClick={(): void => handleClick(s)}
           >
             <span className="cross">❌</span>
-            {showWords && s}
+            {showWords && <span className="fail-text">{s}</span>}
           </span>
         ),
       )}{" "}
