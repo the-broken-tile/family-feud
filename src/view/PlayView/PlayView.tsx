@@ -6,6 +6,7 @@ import {
   roundAnswerRepository,
   roundManager,
   roundRepository,
+  settings,
   storage,
   teamRepository,
 } from "@/container"
@@ -29,7 +30,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   const [answers, setAnswers] = useState<RoundAnswer[]>([])
   const [adminMode, setAdminMode] = useState<boolean>(false)
 
-  useBodyClassName("playing")
+  useBodyClassName("playing", settings.get<string>("theme") ?? "default")
 
   useEffect((): void => {
     setTeams(teamRepository.findByGame(game))

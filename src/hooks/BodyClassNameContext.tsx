@@ -10,25 +10,27 @@ import {
 
 type ContextType = {
   body: HTMLElement | null
-  setClassName: (className: string) => void
+  addClassName: (...className: string[]) => void
+  removeClassName: (...className: string[]) => void
 }
 
 const BodyClassNameContext: Context<ContextType> = createContext<ContextType>({
   body: null,
-  setClassName: (): void => {},
+  addClassName: (): void => {},
+  removeClassName: (): void => {},
 })
 
-export function useBodyClassName(className: string): ContextType {
+export function useBodyClassName(...className: string[]): ContextType {
   const context: ContextType = useContext(BodyClassNameContext)
   if (context.body === null) {
     throw new Error()
   }
 
   useEffect((): (() => void) => {
-    context.setClassName(className)
+    context.addClassName(...className)
 
     return () => {
-      context.setClassName("")
+      context.removeClassName(...className)
     }
   }, [className, context])
 
@@ -45,20 +47,20 @@ export function BodyClassNameProvider({
     setBody(document.body)
   }, [])
 
-  const setClassName = (className: string): void => {
-    if (body === null) {
-      return
-    }
+  const addClassName = (...className: string[]): void => {
+    body?.classList.add(...className)
+  }
 
-    body.className = className
+  const removeClassName = (...className: string[]): void => {
+    body?.classList.remove(...className)
   }
 
   if (body === null) {
-    return <></>
+    return <>children</>
   }
 
   return (
-    <BodyClassNameContext value={{ body, setClassName }}>
+    <BodyClassNameContext value={{ body, addClassName, removeClassName }}>
       {children}
     </BodyClassNameContext>
   )
