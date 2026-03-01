@@ -24,9 +24,11 @@ import { AnswerMatcher } from "@/container/AnswerMatcher"
 import { RoundManager } from "@/container/RoundManager"
 import { Engine } from "@/container/Engine"
 import { SeasonManager } from "@/container/SeasonManager"
+import { Settings } from "@/container/Settings"
 import config from "@/config.json"
 
 const storage: Store = new Store(window.localStorage)
+const settings: Settings = new Settings(window.localStorage)
 const questionRepository: QuestionRepository = new QuestionRepository(storage)
 const questionParser: QuestionParser = new QuestionParser()
 const teamRepository: TeamRepository = new TeamRepository(storage)
@@ -113,5 +115,6 @@ export {
   answerMatcher,
   roundManager,
   seasonManager,
+  settings,
   ValidationError,
 }
