@@ -1,17 +1,17 @@
-import { Game, Question, Round, RoundDefinition, Season } from "@/model"
-import { GameManager } from "@/container/GameManager"
+import { Question, RoundDefinition, Season } from "@/model"
 import {
   QuestionRepository,
   RoundDefinitionRepository,
   Store,
 } from "@/container/repository"
+import { GameFactory } from "@/container/factory"
 
 export class SeasonManager {
   constructor(
-    private readonly gameManager: GameManager,
     private readonly questionRepository: QuestionRepository,
     private readonly roundDefinitionRepository: RoundDefinitionRepository,
     private readonly storage: Store,
+    private readonly gameFactory: GameFactory,
   ) {}
   public start(season: Season): Season {
     if (season.totalGames === undefined) {
@@ -30,16 +30,11 @@ export class SeasonManager {
       )
     }
 
-    const rounds: Round[] = []
-    const games: Game[] = []
     for (let i: number = 0; i < totalGames; i++) {
-      games[i] = new Game(season)
-      rounds.push(...this.gameManager.startGame(games[i]))
+      this.gameFactory.build(season)
     }
 
     const s: Season = season.start()
-    this.storage.persist(rounds)
-    this.storage.persist(games)
     this.storage.persist(s)
 
     return s

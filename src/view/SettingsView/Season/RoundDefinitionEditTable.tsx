@@ -29,7 +29,11 @@ export function RoundDefinitionEditTable({
               key={key}
               definition={definition}
               onChange={onChange}
-              onDelete={key === 0 ? undefined : onDelete}
+              onDelete={
+                roundDefinitions.length === 1 && key === 0 ?
+                  undefined
+                : onDelete
+              }
             />
           ),
         )}

@@ -33,7 +33,7 @@ export class RoundAnswerRepository {
           RoundAnswer.create(a, round, i + 1),
       )
       .slice(0, round.answersCount)
-    this.store.persist(roundAnswers)
+    this.store.persist(...roundAnswers)
 
     return roundAnswers
   }

@@ -1,7 +1,6 @@
 import { Store, SeasonRepository, RoundRepository, TeamRepository } from "."
-import { Game, Round, Season, SerializedGame } from "@/model"
+import { Game, Round, RoundAnswer, Season, SerializedGame, Team } from "@/model"
 import { RoundAnswerRepository } from "@/container/repository/RoundAnswerRepository"
-import { roundAnswerRepository } from "@/container"
 
 type FindByPredicate = {
   ended?: boolean
@@ -22,9 +21,11 @@ export class GameRepository {
   }
 
   public findAll(): Game[] {
-    return this.store
-      .findAll<SerializedGame>(Game.name)
-      .map(g => Game.fromJSON(g, this.seasonRepository.get(g._seasonId)))
+    return this.store.findAll<SerializedGame>(Game.name).map(this.deserialize)
+  }
+
+  private deserialize(g: SerializedGame): Game {
+    return Game.fromJSON(g, this.seasonRepository.get(g._seasonId))
   }
 
   public findBy(predicate: FindByPredicate): Game[] {
@@ -43,12 +44,14 @@ export class GameRepository {
   }
 
   public delete(game: Game): void {
-    this.store.delete(game)
+    this.store.delete<Game>(game)
     const rounds: Round[] = this.roundRepository.findAllByGame(game)
     for (const round of rounds) {
-      this.store.delete(this.roundAnswerRepository.findAllByRound(round))
+      this.store.delete<RoundAnswer>(
+        ...this.roundAnswerRepository.findAllByRound(round),
+      )
     }
-    this.store.delete(rounds)
-    this.store.delete(this.teamRepository.findByGame(game))
+    this.store.delete<Round>(...rounds)
+    this.store.delete<Team>(...this.teamRepository.findByGame(game))
   }
 }

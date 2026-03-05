@@ -44,7 +44,10 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
 
   // Set current round by game.
   useEffect((): void => {
-    setRound(roundRepository.findActiveByGame(game))
+    setRound(
+      roundRepository.findActiveByGame(game) ??
+        roundRepository.getLastInactiveByGame(game),
+    )
   }, [game])
 
   // Find questions by round.
@@ -55,30 +58,6 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
 
     setAnswers(roundAnswerRepository.findAllByRound(round))
   }, [round])
-
-  // Update round based on number of fails
-  useEffect((): void => {
-    if (round === null || round.fails.length < 3 || teams === null) {
-      return
-    }
-
-    if (round.fails.length === 4 && round.phase === RoundPhase.Stealing) {
-      setRound(round.setPhase(RoundPhase.Revealing))
-      // const [g, nextRound] = roundManager.endRound(round, answers)
-      // if (nextRound !== undefined) {
-      //   setRound(nextRound)
-      //
-      //   return
-      // }
-      //
-      // onEnd(g)
-
-      //@todo end round, show all answers, maybe similar to admin mode - click to reveal
-    }
-
-    // @todo one more guess for the newly active team
-    // @todo on successful guess with 3 fails - end round?
-  }, [round?.fails])
 
   // Update round when all answers were found.
   useEffect((): void => {
@@ -118,31 +97,25 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   }
 
   const handleSubmit = (input: string): void => {
-    const [r, roundAnswers, t, success] = engine.attempt(
-      input,
-      answers,
-      round,
-      teams,
-    )
-
+    const {
+      answers: a,
+      round: r,
+      teams: t,
+      success,
+    } = engine.attempt(input, answers, round, teams)
     if (success) {
       soundEffects.success()
     } else {
       soundEffects.buzz()
     }
 
-    setAnswers(roundAnswers)
+    setAnswers(a)
     setRound(r)
+    setTeams(t)
   }
 
   const getPoints = (): number => {
-    return (
-      round.scoreMultiplier *
-      answers
-        .filter(a => a.revealed && a.answered)
-        .map(a => a.count)
-        .reduce((a: number, b: number) => a + b, 0)
-    )
+    return engine.getPoints(answers, round)
   }
 
   const handleFailClick = (word: string) => {
@@ -161,7 +134,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
       const otherIndex: number = 1 - index
       const team: Team = teams[index].activate()
       const otherTeam: Team = teams[otherIndex].activate(false)
-      storage.persist([team, otherTeam])
+      storage.persist(team, otherTeam)
       setTeams(index === 0 ? [team, otherTeam] : [otherTeam, team])
     }
 
@@ -186,7 +159,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   }
 
   const handleAnswerClick = (answer: RoundAnswer): void => {
-    const [r, a] = engine.revealAnswer(answer, answers)
+    const { round: r, answers: a } = engine.revealAnswer(answer, answers)
 
     setRound(r)
     setAnswers(a)
@@ -213,6 +186,13 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     document.body.requestFullscreen()
   }
 
+  const handleNextRoundClick: VoidFunction = (): void => {
+    const nextRound: Round | undefined = roundRepository.findNextRound(round)
+
+    console.log(nextRound, round)
+    debugger
+  }
+
   return (
     <div id="playing-area">
       <TeamView team={teams[0]} onClick={(): void => handleTeamClick(0)} />
@@ -222,7 +202,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
             fails={round.fails}
             onClick={handleFailClick}
             showWords={adminMode}
-            max={maxFails}
+            max={round.phase === RoundPhase.Finished ? 0 : maxFails}
           />
           <PointsView points={getPoints()} />
           <AnswersView answers={answers} onClick={handleAnswerClick} />
@@ -237,7 +217,16 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
       <span id="question-id">
         <span>{round.question._id}</span>
       </span>
-      <GameInput onSubmit={handleSubmit} />
+      <footer>
+        <GameInput onSubmit={handleSubmit} />
+        {round.phase === RoundPhase.Finished && (
+          <div>
+            <button type="button" onClick={handleNextRoundClick}>
+              Next round
+            </button>
+          </div>
+        )}
+      </footer>
       <div className="settings">
         <img
           id="fullscreen"

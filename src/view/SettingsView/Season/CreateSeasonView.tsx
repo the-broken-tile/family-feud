@@ -1,7 +1,7 @@
 import { InputEvent, JSX, useState } from "react"
 import { QuestionDifficulty, Season } from "@/model"
 import { RoundDefinition } from "@/model/RoundDefinition"
-import { storage, ValidationError, validator } from "@/container"
+import { seasonFactory, storage, ValidationError, validator } from "@/container"
 import { Errors } from "@/component/Errors"
 import { useNavigate } from "react-router"
 import { RoundDefinitionEditTable } from "@/view/SettingsView/Season/RoundDefinitionEditTable"
@@ -37,7 +37,7 @@ export function CreateSeasonView(): JSX.Element {
   }
 
   const handleSubmit: VoidFunction = (): void => {
-    const season: Season = new Season(newSeasonName)
+    const season: Season = seasonFactory.build(newSeasonName)
     const e: ValidationError[] = [
       ...validator.validate(season),
       ...validator.validate(roundDefinitions),
@@ -49,8 +49,8 @@ export function CreateSeasonView(): JSX.Element {
     }
 
     storage.persist(season)
-    storage.persist(roundDefinitions)
-    storage.addMany(season, roundDefinitions)
+    storage.persist(...roundDefinitions)
+    storage.addMany(season, ...roundDefinitions)
     navigate("/settings/seasons")
   }
 

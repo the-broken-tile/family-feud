@@ -1,6 +1,6 @@
 import { Entity, IdInterface } from "@/model"
-
-export const PREFIX: string = "family_feud:"
+import config from "@/config.json"
+const PREFIX: string = config.cachePrefix
 const MANY_TO_MANY: string = "many_to_many"
 
 export class Store {
@@ -24,61 +24,64 @@ export class Store {
     return result
   }
 
-  public persist<T extends Entity>(model: T | T[]): void {
-    if (Array.isArray(model)) {
-      for (const m of model) {
-        this.persist(m)
-      }
-
-      return
+  public persist<T extends Entity>(...models: T[]): void {
+    for (const model of models) {
+      this.persistSingle<T>(model)
     }
+  }
 
-    const all: T[] = this.findAll<T>(model._name).filter(
-      (m: T): boolean => m._id !== model._id,
+  private persistSingle<T extends Entity>(model: T): void {
+    const all: Entity[] = this.findAll(model._name)
+    const i: number = all.findIndex((x: Entity): boolean => x._id === model._id)
+
+    this.storage.setItem(
+      `${PREFIX}${model._name}`,
+      JSON.stringify(
+        i === -1 ?
+          [...all, model]
+        : [...all.slice(0, i), model, ...all.slice(i + 1)],
+      ),
     )
-    all.push(model)
-
-    this.storage.setItem(`${PREFIX}${model._name}`, JSON.stringify(all))
   }
 
-  public delete<T extends Entity>(model: T | T[]): void {
-    if (Array.isArray(model)) {
-      for (const m of model) {
-        this.persist(m)
-      }
-
+  public delete<T extends Entity>(
+    ...models: Array<T & { __forceGeneric?: never }>
+  ): void {
+    if (models.length === 0) {
       return
     }
 
-    let all: T[] = this.findAll<T>(model._name)
-    all = all.filter((m: T): boolean => m._id !== model._id)
+    const ids: string[] = models.map((m: T): string => m._id)
+    const name: string = models[0]._name
 
-    this.storage.setItem(`${PREFIX}${model._name}`, JSON.stringify(all))
+    const all: T[] = this.findAll<T>(name).filter(
+      (m: Entity): boolean => !ids.includes(m._id),
+    )
+
+    this.storage.setItem(`${PREFIX}${name}`, JSON.stringify(all))
   }
 
-  public addMany(model: Entity, children: Entity[]): void {
+  public addMany(model: Entity, ...children: Entity[]): void {
     this.addManyToMany(
       model._id,
-      children.map(x => x._id),
+      children.map((x: Entity): string => x._id),
     )
   }
 
   /**
    * Parent to child
    */
-  private addManyToMany(
-    parents: string | string[],
-    children: string | string[],
-  ): void {
-    const p: string[] = Array.isArray(parents) ? parents : [parents]
-    const c: string[] = Array.isArray(children) ? children : [children]
+  private addManyToMany(parent: string, children: string[]): void {
+    const c: string[] = children
     const existing: Record<string, string[]> = this.getManyToMany()
 
     for (const child of c) {
-      for (const parent of p) {
-        existing[parent] ??= []
-        existing[parent].push(child)
+      existing[parent] ??= []
+      if (existing[parent].includes(child)) {
+        continue
       }
+
+      existing[parent].push(child)
     }
 
     this.storage.setItem(`${PREFIX}${MANY_TO_MANY}`, JSON.stringify(existing))

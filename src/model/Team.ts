@@ -20,15 +20,9 @@ export class Team extends Entity {
   }
 
   public activate(active: boolean = true): Team {
-    const t: Writeable<Team> = new Team(
-      this.name,
-      this.points,
-      this.game,
+    return this.update({
       active,
-    )
-    t._id = this._id
-
-    return t
+    })
   }
 
   public get _gameId(): string {
@@ -36,14 +30,30 @@ export class Team extends Entity {
   }
 
   public setName(name: string): Team {
-    return new Team(name, this.points, this.game)
+    return this.update({ name })
+  }
+
+  public addPoints(points: number): Team {
+    return this.update({ points: points + this.points })
   }
 
   public static fromJSON(t: SerializedTeam, game: Game): Team {
     const team: Writeable<Team> = new Team(t.name, t.points, game, t.active)
     team._id = t._id
 
-    return team
+    return team as Team
+  }
+
+  private update(payload: Partial<SerializedTeam>): Team {
+    const t: Writeable<Team> = new Team(
+      payload.name ?? this.name,
+      payload.points ?? this.points,
+      this.game,
+      payload.active ?? this.active,
+    )
+    t._id = this._id
+
+    return t as Team
   }
 
   public toJSON(): SerializedTeam {

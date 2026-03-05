@@ -16,10 +16,8 @@ export function GameInput({ onSubmit }: Props): JSX.Element {
   }
 
   return (
-    <footer id="game-input">
-      <form onSubmit={handleSubmit}>
-        <input onInput={handleInputChange} value={value} />
-      </form>
-    </footer>
+    <form onSubmit={handleSubmit} id="game-input">
+      <input onInput={handleInputChange} value={value} />
+    </form>
   )
 }

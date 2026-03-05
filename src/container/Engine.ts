@@ -1,26 +1,40 @@
-import { GameManager } from "@/container/GameManager"
-import { RoundManager } from "@/container/RoundManager"
 import { Game, Round, RoundAnswer, Team } from "@/model"
-import { Store } from "@/container/repository"
+import { RoundRepository, Store } from "@/container/repository"
 import { RoundPhase } from "@/model/RoundPhase"
 import { AnswerMatcher } from "@/container/AnswerMatcher"
+import { Teams } from "@/container/factory/TeamsFactory"
+
+export type AttemptResult = {
+  round: Round
+  answers: RoundAnswer[]
+  teams: [Team, Team]
+  success: boolean
+}
+
+type RevealAnswerResult = {
+  round: Round
+  answers: RoundAnswer[]
+}
+
+type FailAddedResult = {
+  round: Round
+  teams: Teams
+}
 
 export class Engine {
   constructor(
-    private readonly gameManager: GameManager,
-    private readonly roundManager: RoundManager,
     private readonly storage: Store,
     private readonly answerMatcher: AnswerMatcher,
+    private readonly roundRepository: RoundRepository,
   ) {}
 
   public startGame(game: Game): Game {
     const g: Game = game.start()
-    const [round, ...rounds]: Round[] = this.gameManager.startGame(game)
+    const round: Round = this.roundRepository.getFirstByGame(game)
 
     round.start()
-    this.storage.persist(rounds)
-    this.storage.persist(round)
-    this.storage.persist(g)
+    this.storage.persist<Round>(round)
+    this.storage.persist<Game>(g)
 
     return g
   }
@@ -28,10 +42,10 @@ export class Engine {
   public revealAnswer(
     answer: RoundAnswer,
     answers: RoundAnswer[],
-  ): [Round, RoundAnswer[]] {
+  ): RevealAnswerResult {
     const round: Round = answer.round
     if (round.phase !== RoundPhase.Revealing || answer.revealed) {
-      return [round, answers]
+      return { round, answers }
     }
 
     const i: number = answers.findIndex(
@@ -39,7 +53,7 @@ export class Engine {
     )
 
     const roundAnswer: RoundAnswer = answer.reveal(false)
-    this.storage.persist(roundAnswer)
+    this.storage.persist<RoundAnswer>(roundAnswer)
 
     const roundAnswers: RoundAnswer[] = [
       ...answers.slice(0, i),
@@ -48,14 +62,14 @@ export class Engine {
     ]
 
     const r: Round = this.checkAndEndRevealing(round, roundAnswers)
-    this.storage.persist(r)
+    this.storage.persist<Round>(r)
 
-    return [r, roundAnswers]
+    return { round: r, answers: roundAnswers }
   }
 
   public removeFail(word: string, round: Round): Round {
     const r: Round = round.removeFail(word)
-    this.storage.persist(r)
+    this.storage.persist<Round>(r)
 
     return r
   }
@@ -64,8 +78,15 @@ export class Engine {
     word: string,
     answers: RoundAnswer[],
     round: Round,
-    teams: Team[],
-  ): [Round, RoundAnswer[], Team[], boolean] {
+    teams: [Team, Team],
+  ): AttemptResult {
+    let phase: RoundPhase = round.phase
+    let t: Teams = [...teams]
+
+    if (phase !== RoundPhase.Stealing && phase !== RoundPhase.Playing) {
+      throw new Error(`Can't guess in phase ${phase}.`)
+    }
+
     const foundAnswer: RoundAnswer | undefined = answers
       .filter((a: RoundAnswer): boolean => !a.revealed)
       .find((a: RoundAnswer): boolean =>
@@ -82,22 +103,50 @@ export class Engine {
         a,
         ...answers.slice(i + 1),
       ]
-      this.storage.persist(a)
+      this.storage.persist<RoundAnswer>(a)
 
-      // @todo play music
-      // @todo check if all revealed
+      if (
+        roundAnswers.every((a: RoundAnswer): boolean => a.revealed) ||
+        phase === RoundPhase.Stealing
+      ) {
+        phase = RoundPhase.Finished
+      }
 
-      return [round, roundAnswers, teams, true]
+      if (phase === RoundPhase.Finished) {
+        const points: number = this.getPoints(roundAnswers, round)
+        t = teams.map((team: Team): Team => {
+          if (!team.active) {
+            return team
+          }
+
+          return team.addPoints(points)
+        }) as Teams
+      }
+
+      return {
+        round: round.setPhase(phase),
+        answers: roundAnswers,
+        teams: t,
+        success: true,
+      }
     }
 
-    const [r, t] = this.handleFailAdded(round.addFail(word), teams)
-    // @todo play music
-    // @todo check if 3rd fail
+    const { round: r, teams: t2 } = this.handleFailAdded(round.addFail(word), t)
 
-    this.storage.persist(r)
-    this.storage.persist(t)
+    this.storage.persist<Round>(r)
+    this.storage.persist<Team>(...t2)
 
-    return [r, answers, t, false]
+    return { round: r, answers, teams: t, success: false }
+  }
+
+  public getPoints(answers: RoundAnswer[], round: Round): number {
+    return (
+      round.scoreMultiplier *
+      answers
+        .filter((a: RoundAnswer): boolean => a.revealed && a.answered)
+        .map((a: RoundAnswer): number => a.count)
+        .reduce((a: number, b: number): number => a + b, 0)
+    )
   }
 
   private checkAndEndRevealing(round: Round, answers: RoundAnswer[]): Round {
@@ -108,17 +157,25 @@ export class Engine {
     return round
   }
 
-  private handleFailAdded(round: Round, teams: Team[]): [Round, Team[]] {
+  private handleFailAdded(round: Round, teams: Teams): FailAddedResult {
     if (round.fails.length < 3) {
-      return [round, teams]
+      return { round, teams }
     }
 
-    // Switch playing team
-    const t: [Team, Team] = [
-      teams[0].activate(!teams[0].active),
-      teams[1].activate(!teams[1].active),
-    ]
+    if (round.fails.length === 4) {
+      return {
+        round,
+        teams: [teams[0].activate(false), teams[1].activate(false)],
+      }
+    }
 
-    return [round, t]
+    return {
+      round,
+      teams: [
+        // Switch playing team
+        teams[0].activate(!teams[0].active),
+        teams[1].activate(!teams[1].active),
+      ],
+    }
   }
 }

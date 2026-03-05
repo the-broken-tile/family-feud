@@ -2,7 +2,6 @@ import { Writeable } from "@/types"
 import { Entity, IdInterface, Season } from "."
 
 export type SerializedGame = IdInterface & {
-  _id: string
   created: string
   started?: string
   ended?: string

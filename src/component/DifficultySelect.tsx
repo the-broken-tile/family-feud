@@ -13,7 +13,6 @@ export function DifficultySelect({ value, onChange }: Props): JSX.Element {
 
   return (
     <select value={value} onChange={handleChange}>
-      {/* @todo should iterate? */}
       <option value={QuestionDifficulty.Easy}>Easy</option>
       <option value={QuestionDifficulty.Medium}>Medium</option>
       <option value={QuestionDifficulty.Hard}>Hard</option>

@@ -10,6 +10,7 @@ export type SerializedRound = {
   answersCount: number
   started?: string
   ended?: string
+  created: string
   startingTeamId?: string
   fails: string[]
   phase: string
@@ -23,6 +24,7 @@ export class Round extends Entity {
   public readonly fails: string[] = []
   public readonly phase: RoundPhase = RoundPhase.Created
   public readonly questionShown: boolean = false
+  public readonly created: Date = new Date()
 
   constructor(
     public readonly game: Game,
@@ -56,6 +58,7 @@ export class Round extends Entity {
     round.fails = r.fails
     round.phase = r.phase as RoundPhase
     round.questionShown = r.questionShown
+    round.created = new Date(r.created)
 
     return round as Round
   }
@@ -116,6 +119,7 @@ export class Round extends Entity {
       fails: this.fails,
       phase: this.phase,
       questionShown: this.questionShown,
+      created: this.created.toISOString(),
     }
   }
 
@@ -151,6 +155,7 @@ export class Round extends Entity {
     r.fails = payload.fails ?? this.fails
     r.phase = (payload.phase ?? this.phase) as RoundPhase
     r.questionShown = payload.questionShown ?? this.questionShown
+    r.created = this.created
 
     return r as Round
   }

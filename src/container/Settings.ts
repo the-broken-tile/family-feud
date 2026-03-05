@@ -1,6 +1,6 @@
-import { PREFIX } from "@/container/repository/Store"
+import config from "@/config.json"
 
-const SETTINGS_PREFIX = `${PREFIX}settings:`
+const PREFIX: string = `${config.cachePrefix}settings:`
 
 export type SettingsType = "theme"
 
@@ -9,12 +9,11 @@ export class Settings {
 
   public get<T>(key: SettingsType): T | undefined {
     return (
-      JSON.parse(this.storage.getItem(`${SETTINGS_PREFIX}${key}`) ?? "null") ??
-      undefined
+      JSON.parse(this.storage.getItem(`${PREFIX}${key}`) ?? "null") ?? undefined
     )
   }
 
   public set<T>(key: SettingsType, value: T): void {
-    this.storage.setItem(`${SETTINGS_PREFIX}${key}`, JSON.stringify(value))
+    this.storage.setItem(`${PREFIX}${key}`, JSON.stringify(value))
   }
 }

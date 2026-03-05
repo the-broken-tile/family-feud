@@ -1,7 +1,7 @@
 import { ChangeEvent, JSX, useState } from "react"
 import { useNavigate } from "react-router"
 import { Game, Season } from "@/model"
-import { seasonRepository, storage } from "@/container"
+import { seasonRepository, gameFactory } from "@/container"
 
 export function GameCreateView(): JSX.Element {
   const seasons: Season[] = seasonRepository.findAll()
@@ -16,8 +16,7 @@ export function GameCreateView(): JSX.Element {
   }
 
   const handleSubmit: VoidFunction = (): void => {
-    const game: Game = new Game(season)
-    storage.persist(game)
+    const game: Game = gameFactory.build(season)
 
     navigate(`/game/${game._id}`)
   }

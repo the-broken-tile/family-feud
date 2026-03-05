@@ -72,6 +72,12 @@
 .playing #game-input {
   text-align: center;
 }
+.playing footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
 
 .board-view {
   display: flex;

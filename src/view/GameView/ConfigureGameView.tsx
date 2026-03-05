@@ -1,5 +1,5 @@
 import { JSX, useEffect, useState } from "react"
-import { Game, Round, Team } from "@/model"
+import { Game, Team } from "@/model"
 import { useNavigate } from "react-router"
 import {
   engine,
@@ -10,6 +10,7 @@ import {
 } from "@/container"
 import { Errors } from "@/component/Errors"
 import { TeamEditView } from "@/view/GameView/TeamEditView"
+import { Teams } from "@/container/factory/TeamsFactory"
 
 type Props = {
   game: Game
@@ -23,13 +24,9 @@ export function ConfigureGameView({ game, onStart }: Props): JSX.Element {
   const [errors, setErrors] = useState<ValidationError[]>([])
   const navigate = useNavigate()
 
-  useEffect(() => {
-    const existingTeams: Team[] = teamRepository.findByGame(game)
-    setTeams(
-      existingTeams.length > 0 ?
-        existingTeams
-      : [new Team("Team 1", 0, game), new Team("Team 2", 0, game)],
-    )
+  useEffect((): void => {
+    const existingTeams: Teams = teamRepository.findByGame(game)
+    setTeams(existingTeams)
   }, [game])
 
   const handleStart: VoidFunction = (): void => {
@@ -44,7 +41,7 @@ export function ConfigureGameView({ game, onStart }: Props): JSX.Element {
       return
     }
 
-    storage.persist(teams)
+    storage.persist(...teams)
   }
 
   const handleTeamNameChange = (index: number, name: string): void => {
@@ -57,6 +54,7 @@ export function ConfigureGameView({ game, onStart }: Props): JSX.Element {
 
   return (
     <form onSubmit={handleSave}>
+      <h1>{game._id}</h1>
       <div>
         Teams:
         {teams.map(

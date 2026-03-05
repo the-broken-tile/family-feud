@@ -19,7 +19,12 @@ import {
   ArrayValidator,
   ValidationError,
 } from "./validation"
-import { GameManager } from "./GameManager"
+import {
+  GameFactory,
+  TeamsFactory,
+  RoundFactory,
+  SeasonFactory,
+} from "./factory"
 import { AnswerMatcher } from "@/container/AnswerMatcher"
 import { RoundManager } from "@/container/RoundManager"
 import { Engine } from "@/container/Engine"
@@ -69,33 +74,28 @@ const seasonQuestionRepository: SeasonQuestionRepository =
     roundRepository,
   )
 
-const gameManager = new GameManager(
+const teamsFactory: TeamsFactory = new TeamsFactory(storage)
+const roundFactory: RoundFactory = new RoundFactory(storage)
+const seasonFactory: SeasonFactory = new SeasonFactory(seasonRepository)
+const gameFactory: GameFactory = new GameFactory(
+  storage,
+  teamsFactory,
   questionRepository,
   roundDefinitionRepository,
-  roundRepository,
-  storage,
+  roundFactory,
 )
 
 const seasonManager: SeasonManager = new SeasonManager(
-  gameManager,
   questionRepository,
   roundDefinitionRepository,
   storage,
+  gameFactory,
 )
 
-const roundManager: RoundManager = new RoundManager(
-  storage,
-  roundRepository,
-  gameManager,
-)
+const roundManager: RoundManager = new RoundManager(storage, roundRepository)
 const answerMatcher: AnswerMatcher = new AnswerMatcher(config.ignoredWords)
 
-const engine: Engine = new Engine(
-  gameManager,
-  roundManager,
-  storage,
-  answerMatcher,
-)
+const engine: Engine = new Engine(storage, answerMatcher, roundRepository)
 
 export {
   generateId,
@@ -107,7 +107,6 @@ export {
   seasonRepository,
   seasonQuestionRepository,
   validator,
-  gameManager,
   teamRepository,
   roundDefinitionRepository,
   roundRepository,
@@ -116,5 +115,7 @@ export {
   roundManager,
   seasonManager,
   settings,
+  gameFactory,
+  seasonFactory,
   ValidationError,
 }

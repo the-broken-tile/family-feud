@@ -1,5 +1,5 @@
 import { RoundDefinitionRepository, Store } from "."
-import { Season, SerializedSeason } from "@/model"
+import { RoundDefinition, Season, SerializedSeason } from "@/model"
 
 export class SeasonRepository {
   constructor(
@@ -18,8 +18,14 @@ export class SeasonRepository {
   }
 
   public delete(season: Season): void {
-    this.store.delete(season)
-    this.store.delete(this.roundDefinitionRepository.findAllBySeason(season)) // @todo assert these are deleted
+    this.store.delete<Season>(season)
+    this.store.delete<RoundDefinition>(
+      ...this.roundDefinitionRepository.findAllBySeason(season),
+    )
     this.store.removeManyToMany(season)
+  }
+
+  public persist(season: Season): void {
+    this.store.persist(season)
   }
 }
