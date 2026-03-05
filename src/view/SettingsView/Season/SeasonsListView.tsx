@@ -1,11 +1,19 @@
 import { JSX } from "react"
-import { Link } from "react-router"
+import { Link, NavigateFunction, useNavigate } from "react-router"
 import { Season } from "@/model"
-import { seasonRepository } from "@/container"
+import { seasonFactory, seasonRepository } from "@/container"
 import { SeasonInfo } from "@/view/SettingsView/Season/SeasonInfo"
 import "./seasons.css"
 
 export function SeasonsListView(): JSX.Element {
+  const navigate: NavigateFunction = useNavigate()
+  const handleSubmit: VoidFunction = (): void => {
+    const season: Season = seasonFactory.build(
+      `new season ${new Date().toDateString()}`,
+    )
+    navigate(`/settings/seasons/${season._id}`)
+  }
+
   return (
     <ul>
       {seasonRepository.findAll().map(
@@ -17,7 +25,9 @@ export function SeasonsListView(): JSX.Element {
         ),
       )}
       <li>
-        <Link to="/settings/seasons/new">Create a new season</Link>
+        <form onSubmit={handleSubmit}>
+          <button type="submit">Create new session</button>
+        </form>
       </li>
     </ul>
   )
