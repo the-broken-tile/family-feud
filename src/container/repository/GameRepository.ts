@@ -21,7 +21,9 @@ export class GameRepository {
   }
 
   public findAll(): Game[] {
-    return this.store.findAll<SerializedGame>(Game.name).map(this.deserialize)
+    return this.store
+      .findAll<SerializedGame>(Game.name)
+      .map(this.deserialize.bind(this))
   }
 
   private deserialize(g: SerializedGame): Game {
