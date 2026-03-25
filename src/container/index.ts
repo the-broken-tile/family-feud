@@ -31,6 +31,7 @@ import { Engine } from "@/container/Engine"
 import { SeasonManager } from "@/container/SeasonManager"
 import { Settings } from "@/container/Settings"
 import config from "@/config.json"
+import { ScoreCalculator } from "@/container/ScoreCalculator"
 
 const storage: Store = new Store(window.localStorage)
 const settings: Settings = new Settings(window.localStorage)
@@ -95,7 +96,13 @@ const seasonManager: SeasonManager = new SeasonManager(
 const roundManager: RoundManager = new RoundManager(storage, roundRepository)
 const answerMatcher: AnswerMatcher = new AnswerMatcher(config.ignoredWords)
 
-const engine: Engine = new Engine(storage, answerMatcher, roundRepository)
+const scoreCalculator = new ScoreCalculator()
+const engine: Engine = new Engine(
+  storage,
+  answerMatcher,
+  roundRepository,
+  scoreCalculator,
+)
 
 export {
   generateId,
@@ -118,4 +125,5 @@ export {
   gameFactory,
   seasonFactory,
   ValidationError,
+  scoreCalculator,
 }

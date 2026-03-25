@@ -1,5 +1,5 @@
 import { JSX, useEffect, useState } from "react"
-import { Game, Team } from "@/model"
+import { Game, Team, Teams } from "@/model"
 import { useNavigate } from "react-router"
 import {
   engine,
@@ -10,7 +10,6 @@ import {
 } from "@/container"
 import { Errors } from "@/component/Errors"
 import { TeamEditView } from "@/view/GameView/TeamEditView"
-import { Teams } from "@/container/factory/TeamsFactory"
 
 type Props = {
   game: Game

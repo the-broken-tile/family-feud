@@ -1,6 +1,5 @@
-import { Game, Round, RoundAnswer } from "@/model"
+import { Game, Round, RoundAnswer, RoundPhase } from "@/model"
 import { RoundRepository, Store } from "@/container/repository"
-import { RoundPhase } from "@/model/RoundPhase"
 
 export class RoundManager {
   constructor(
@@ -11,10 +10,7 @@ export class RoundManager {
     return round
   }
 
-  public endRound(
-    round: Round,
-    answers: RoundAnswer[],
-  ): [Game, Round | undefined] {
+  public endRound(round: Round, answers: RoundAnswer[]): [Game, Round | null] {
     const phase: RoundPhase =
       answers.every((a: RoundAnswer): boolean => a.answered) ?
         RoundPhase.Finished
@@ -24,10 +20,9 @@ export class RoundManager {
     this.store.persist<Round>(r)
 
     if (r.phase === RoundPhase.Finished) {
-      const nextRound: Round | undefined =
-        this.roundRepository.findNextRound(round)
+      const nextRound: Round | null = this.roundRepository.findNextRound(round)
 
-      if (nextRound !== undefined) {
+      if (nextRound !== null) {
         this.store.persist<Round>(nextRound)
         return [nextRound.game, nextRound]
       }
@@ -35,7 +30,7 @@ export class RoundManager {
       const g: Game = round.game.end()
       this.store.persist<Game>(g)
 
-      return [g, undefined]
+      return [g, null]
     }
 
     return [r.game, r]

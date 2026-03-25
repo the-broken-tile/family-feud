@@ -1,5 +1,5 @@
 import { JSX, useEffect, useState } from "react"
-import { Game, Round, RoundAnswer, Team } from "@/model"
+import { Game, Round, RoundAnswer, RoundPhase, Team, Teams } from "@/model"
 import {
   engine,
   roundAnswerRepository,
@@ -10,17 +10,18 @@ import {
   teamRepository,
 } from "@/container"
 import { TeamView } from "@/view/PlayView/TeamView"
-import { useBodyClassName } from "@/hooks/BodyClassNameContext"
+import { useAttemptResolver, useBodyClassName } from "@/hooks"
 import { Loading } from "@/component/Loading"
 import { GameInput } from "@/view/PlayView/GameInput"
 import { FailsInfo } from "@/view/PlayView/FailsInfo"
-import { RoundPhase } from "@/model/RoundPhase"
 import { AnswersView } from "./AnswersView"
 import { PointsView } from "@/view/PlayView/PointsView"
 import { QuestionView } from "@/view/PlayView/QuestionView"
 import { SoundEffects, useSoundEffects } from "@/view/PlayView/useSoundEffects"
 import "./play.css"
 import fullscreen from "./media/fullscreen.svg"
+import { WinScreen } from "@/view/PlayView/WinScreen"
+import { ScoreMultiplierView } from "@/view/PlayView/ScoreMultiplierView"
 
 type Props = {
   game: Game
@@ -28,13 +29,18 @@ type Props = {
 }
 
 export function PlayView({ game, onEnd }: Props): JSX.Element {
-  const [teams, setTeams] = useState<[Team, Team] | null>(null)
+  const [teams, setTeams] = useState<Teams | null>(null)
   const [round, setRound] = useState<Round | null>(null)
+  const [nextRound, setNextRound] = useState<Round | null>(null)
   const [answers, setAnswers] = useState<RoundAnswer[]>([])
   const [adminMode, setAdminMode] = useState<boolean>(false)
-  const [maxFails, setMaxFails] = useState<number>(1)
   const soundEffects: SoundEffects = useSoundEffects()
-
+  const { attempt } = useAttemptResolver({
+    answers,
+    // By the time this is used, these are loaded.
+    round: round!,
+    teams: teams!,
+  })
   useBodyClassName("playing", settings.get<string>("theme") ?? "default")
 
   // Find teams by game.
@@ -49,6 +55,15 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
         roundRepository.getLastInactiveByGame(game),
     )
   }, [game])
+
+  // Set next round.
+  useEffect((): void => {
+    if (round === null) {
+      return
+    }
+
+    setNextRound(roundRepository.findNextRound(round))
+  }, [round])
 
   // Find questions by round.
   useEffect((): void => {
@@ -72,22 +87,6 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     setRound(roundManager.completeRound(round))
   }, [answers, round])
 
-  // Update max fails displayed, based on phase/whether there is an active team
-  // Only for display purposes.
-  useEffect((): void => {
-    if (teams === null) {
-      return
-    }
-
-    if (teams.every(t => !t.active)) {
-      setMaxFails(1)
-
-      return
-    }
-
-    return setMaxFails(3)
-  }, [teams])
-
   if (round === null || teams === null) {
     return <Loading />
   }
@@ -97,12 +96,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   }
 
   const handleSubmit = (input: string): void => {
-    const {
-      answers: a,
-      round: r,
-      teams: t,
-      success,
-    } = engine.attempt(input, answers, round, teams)
+    const { answers: a, round: r, teams: t, success } = attempt(input)
     if (success) {
       soundEffects.success()
     } else {
@@ -129,8 +123,13 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     setRound(r)
   }
 
-  const handleTeamClick = (index: number): void => {
+  const handleTeamClick = (index: 0 | 1): void => {
     const selectActiveTeam = (index: number): void => {
+      if (teams[index].active) {
+        // Noop.
+        return
+      }
+
       const otherIndex: number = 1 - index
       const team: Team = teams[index].activate()
       const otherTeam: Team = teams[otherIndex].activate(false)
@@ -145,7 +144,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
       return
     }
 
-    if (teams.some(t => t.active)) {
+    if (teams.some((t: Team): boolean => t.active)) {
       return
     }
 
@@ -187,10 +186,25 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   }
 
   const handleNextRoundClick: VoidFunction = (): void => {
-    const nextRound: Round | undefined = roundRepository.findNextRound(round)
+    if (nextRound === null) {
+      return
+    }
 
-    console.log(nextRound, round)
-    debugger
+    const n: Round = nextRound.setPhase(RoundPhase.Playing)
+    storage.persist(n)
+    setRound(n)
+  }
+
+  if (round.phase === RoundPhase.Finished && nextRound === null) {
+    return <WinScreen />
+  }
+
+  const maxFailsDisplayed = (): number => {
+    if (round.phase === RoundPhase.Finished) {
+      return 0
+    }
+
+    return teams.every((t: Team): boolean => !t.active) ? 1 : 3
   }
 
   return (
@@ -202,7 +216,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
             fails={round.fails}
             onClick={handleFailClick}
             showWords={adminMode}
-            max={round.phase === RoundPhase.Finished ? 0 : maxFails}
+            max={maxFailsDisplayed()}
           />
           <PointsView points={getPoints()} />
           <AnswersView answers={answers} onClick={handleAnswerClick} />
@@ -211,11 +225,14 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
             visible={round.questionShown}
             onClick={handleShowQuestion}
           />
+          <ScoreMultiplierView scoreMultiplier={round.scoreMultiplier} />
         </div>
       </div>
       <TeamView team={teams[1]} onClick={(): void => handleTeamClick(1)} />
-      <span id="question-id">
+      <span className="bottom-left-info">
+        {(settings.get("debug") ?? false) && <span>{round.phase}</span>}
         <span>{round.question._id}</span>
+        {(settings.get("debug") ?? false) && <span>r: {round._id}</span>}
       </span>
       <footer>
         <GameInput onSubmit={handleSubmit} />

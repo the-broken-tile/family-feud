@@ -2,7 +2,7 @@ import config from "@/config.json"
 
 const PREFIX: string = `${config.cachePrefix}settings:`
 
-export type SettingsType = "theme"
+export type SettingsType = "theme" | "debug"
 
 export class Settings {
   constructor(private readonly storage: Storage) {}

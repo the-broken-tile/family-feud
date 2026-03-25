@@ -21,6 +21,8 @@
   --question-color: white;
   --team-info-color: white;
   --fail-text-color: white;
+
+  --score-multiplier-color: gold;
 }
 
 .chavdar {
@@ -46,6 +48,8 @@
   --question-color: white;
   --team-info-color: white;
   --fail-text-color: white;
+
+  --score-multiplier-color: gold;
 }
 
 .playing {
@@ -91,11 +95,24 @@
   opacity: 0;
   text-align: center;
   color: var(--question-color);
+  cursor: pointer;
 }
 .playing .question-view.visible {
   opacity: 1;
   transition: opacity 0.5s;
   color: var(--question-color);
+  cursor: default;
+}
+
+.playing .score-multiplier {
+  opacity: 0;
+  color: var(--score-multiplier-color);
+  font-size: 2rem;
+  text-align: right;
+  text-shadow: 1px 1px black;
+}
+.playing .score-multiplier.visible {
+  opacity: 1;
 }
 
 .playing .answers {
@@ -125,11 +142,12 @@
 .playing .answer {
   font-size: 1.1rem;
   box-sizing: border-box;
-  min-height: 3rem;
+  height: 3rem;
   color: var(--answer-color);
   background: var(--answer-background);
   display: flex;
   justify-content: center;
+  align-items: center;
   padding: 1rem;
   width: 90%;
   margin: auto;
@@ -176,7 +194,7 @@
 }
 
 .playing #fails .cross {
-  font-size: 3rem;
+  font-size: 2.5rem;
 }
 
 .playing .team-info {
@@ -196,14 +214,17 @@
   text-align: center;
 }
 .playing .points {
+  display: inline-block;
   color: var(--points-color);
   border: var(--points-border);
   border-radius: var(--points-border-radius);
   padding: 0.5rem;
-  font-size: 3rem;
+  font-size: 2rem;
+  text-align: center;
   width: 3rem;
   height: 3rem;
   background: var(--points-background);
+  line-height: 3rem;
 }
 
 .playing .settings {
@@ -217,6 +238,16 @@
   /*right: 0;*/
   cursor: pointer;
   opacity: 0.8;
+}
+
+
+.bottom-left-info {
+  font-size: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  color: var(--question-id-color);
+  padding: 0.5rem;
 }
 
 #question-id {

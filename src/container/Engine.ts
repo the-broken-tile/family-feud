@@ -1,10 +1,9 @@
-import { Game, Round, RoundAnswer, Team } from "@/model"
+import { Game, Round, RoundAnswer, RoundPhase, Team, Teams } from "@/model"
 import { RoundRepository, Store } from "@/container/repository"
-import { RoundPhase } from "@/model/RoundPhase"
 import { AnswerMatcher } from "@/container/AnswerMatcher"
-import { Teams } from "@/container/factory/TeamsFactory"
+import { ScoreCalculator } from "@/container/ScoreCalculator"
 
-export type AttemptResult = {
+type AttemptResult = {
   round: Round
   answers: RoundAnswer[]
   teams: [Team, Team]
@@ -26,6 +25,7 @@ export class Engine {
     private readonly storage: Store,
     private readonly answerMatcher: AnswerMatcher,
     private readonly roundRepository: RoundRepository,
+    private readonly scoreCalculator: ScoreCalculator,
   ) {}
 
   public startGame(game: Game): Game {
@@ -39,6 +39,9 @@ export class Engine {
     return g
   }
 
+  /**
+   * Only works if phase === revealing
+   */
   public revealAnswer(
     answer: RoundAnswer,
     answers: RoundAnswer[],
@@ -140,13 +143,7 @@ export class Engine {
   }
 
   public getPoints(answers: RoundAnswer[], round: Round): number {
-    return (
-      round.scoreMultiplier *
-      answers
-        .filter((a: RoundAnswer): boolean => a.revealed && a.answered)
-        .map((a: RoundAnswer): number => a.count)
-        .reduce((a: number, b: number): number => a + b, 0)
-    )
+    return this.scoreCalculator.getPoints(answers, round)
   }
 
   private checkAndEndRevealing(round: Round, answers: RoundAnswer[]): Round {

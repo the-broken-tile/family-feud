@@ -1,6 +1,5 @@
-import { Entity, Game, Question } from "."
+import { Entity, Game, Question, RoundPhase } from "."
 import { Writeable } from "@/types"
-import { RoundPhase } from "@/model/RoundPhase"
 
 export type SerializedRound = {
   _id: string
@@ -30,6 +29,7 @@ export class Round extends Entity {
     public readonly game: Game,
     public readonly question: Question,
     public readonly scoreMultiplier: number,
+    /** @todo is this needed, maybe use the actual answers */
     public readonly answersCount: number,
   ) {
     super()

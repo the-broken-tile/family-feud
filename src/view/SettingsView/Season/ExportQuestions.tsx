@@ -2,7 +2,7 @@ import { JSX } from "react"
 import { useParams } from "react-router"
 import { Answer, Question, Season } from "@/model"
 import { seasonQuestionRepository, seasonRepository } from "@/container"
-import { useBodyClassName } from "@/hooks/BodyClassNameContext"
+import { useBodyClassName } from "@/hooks"
 import "./quesstion-export.css"
 import { AnswersView } from "@/view/SettingsView/Question/AnswersView"
 

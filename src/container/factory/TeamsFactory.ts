@@ -1,7 +1,5 @@
-import { Game, Team } from "@/model"
+import { Game, Team, Teams } from "@/model"
 import { Store } from "@/container/repository"
-
-export type Teams = [Team, Team]
 
 export class TeamsFactory {
   constructor(private readonly storage: Store) {}

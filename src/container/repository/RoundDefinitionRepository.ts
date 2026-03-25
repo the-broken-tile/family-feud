@@ -16,7 +16,7 @@ export class RoundDefinitionRepository {
   }
 
   public findAllByGame(game: Game): RoundDefinition[] {
-    const ids: string[] = this.store.getManyToMany(game._id)[game._id] ?? []
+    const ids: string[] = this.store.getMany<Game>(game)
 
     if (ids.length === 0) {
       return this.findAllBySeason(game.season)
@@ -29,7 +29,7 @@ export class RoundDefinitionRepository {
 
   public findAllBySeason(season: Season): RoundDefinition[] {
     const all: RoundDefinition[] = this.findAll()
-    const ids: string[] = this.store.getManyToMany(season._id)[season._id] ?? []
+    const ids: string[] = this.store.getMany<Season>(season) ?? []
 
     return all.filter((r: RoundDefinition): boolean => ids.includes(r._id))
   }

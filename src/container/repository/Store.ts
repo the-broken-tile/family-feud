@@ -61,10 +61,13 @@ export class Store {
     this.storage.setItem(`${PREFIX}${name}`, JSON.stringify(all))
   }
 
-  public addMany(model: Entity, ...children: Entity[]): void {
+  public addMany<P extends Entity, T extends Entity>(
+    parent: P,
+    ...children: T[]
+  ): void {
     this.addManyToMany(
-      model._id,
-      children.map((x: Entity): string => x._id),
+      parent._id,
+      children.map((x: T): string => x._id),
     )
   }
 
@@ -84,7 +87,7 @@ export class Store {
       existing[parent].push(child)
     }
 
-    this.storage.setItem(`${PREFIX}${MANY_TO_MANY}`, JSON.stringify(existing))
+    this.storage.setItem(this.manyToManyKey, JSON.stringify(existing))
   }
 
   public removeManyToMany(model: Entity, children?: Entity[]): void {
@@ -101,16 +104,18 @@ export class Store {
       delete existing[model._id]
     }
 
-    this.storage.setItem(`${PREFIX}${MANY_TO_MANY}`, JSON.stringify(existing))
+    this.storage.setItem(this.manyToManyKey, JSON.stringify(existing))
   }
 
+  public getMany<P extends Entity>(model: P): string[] {
+    return this.getManyToMany(model._id)[model._id] ?? []
+  }
   /**
    * Parent to child
    */
-  public getManyToMany(parents?: string | string[]): Record<string, string[]> {
+  private getManyToMany(parents?: string | string[]): Record<string, string[]> {
     const all: Record<string, string[]> =
-      JSON.parse(this.storage.getItem(`${PREFIX}${MANY_TO_MANY}`) ?? "null") ??
-      {}
+      JSON.parse(this.storage.getItem(this.manyToManyKey) ?? "null") ?? {}
 
     if (parents === undefined) {
       return all
@@ -125,5 +130,9 @@ export class Store {
     }
 
     return result
+  }
+
+  private get manyToManyKey(): string {
+    return `${PREFIX}${MANY_TO_MANY}`
   }
 }

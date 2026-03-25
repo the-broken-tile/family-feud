@@ -36,10 +36,10 @@ export class RoundRepository {
       )!
   }
 
-  public findNextRound(round: Round): Round | undefined {
+  public findNextRound(round: Round): Round | null {
     const allRounds: Round[] = this.findAllByGame(round.game)
     const i: number = allRounds.findIndex(r => r._id === round._id) + 1
 
-    return allRounds[i]
+    return allRounds[i] ?? null
   }
 }
