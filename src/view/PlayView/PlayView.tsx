@@ -51,8 +51,8 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   // Set current round by game.
   useEffect((): void => {
     setRound(
-      roundRepository.findActiveByGame(game) ??
-        roundRepository.getLastInactiveByGame(game),
+      roundRepository.findFirstUnfinished(game) ??
+        roundRepository.findLastUnfinishedByGame(game),
     )
   }, [game])
 
@@ -95,17 +95,20 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     setAdminMode(prev => !prev)
   }
 
-  const handleSubmit = (input: string): void => {
-    const { answers: a, round: r, teams: t, success } = attempt(input)
-    if (success) {
-      soundEffects.success()
-    } else {
-      soundEffects.buzz()
+  const handleSubmit = (input: string): boolean => {
+    if (!round.questionShown) {
+      // Let's not try to answer until we actually see the question.
+      return false
     }
+
+    const { answers: a, round: r, teams: t, success } = attempt(input)
+    success ? soundEffects.success() : soundEffects.buzz()
 
     setAnswers(a)
     setRound(r)
     setTeams(t)
+
+    return true
   }
 
   const getPoints = (): number => {
@@ -153,8 +156,8 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     const r: Round = round
       .setPhase(RoundPhase.Playing)
       .removeFail(...round.fails)
-    setRound(r)
     storage.persist(r)
+    setRound(r)
   }
 
   const handleAnswerClick = (answer: RoundAnswer): void => {
@@ -190,9 +193,15 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
       return
     }
 
-    const n: Round = nextRound.setPhase(RoundPhase.Playing)
+    const n: Round = nextRound.start()
     storage.persist(n)
     setRound(n)
+  }
+
+  const handleStartRound: VoidFunction = (): void => {
+    const r: Round = round.start()
+    storage.persist(r)
+    setRound(r)
   }
 
   if (round.phase === RoundPhase.Finished && nextRound === null) {
@@ -200,7 +209,10 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   }
 
   const maxFailsDisplayed = (): number => {
-    if (round.phase === RoundPhase.Finished) {
+    if (
+      round.phase === RoundPhase.Finished ||
+      round.phase === RoundPhase.Revealing
+    ) {
       return 0
     }
 

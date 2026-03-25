@@ -21,7 +21,7 @@ export class Round extends Entity {
   public readonly ended?: Date
   public readonly startingTeamId: string | undefined = undefined
   public readonly fails: string[] = []
-  public readonly phase: RoundPhase = RoundPhase.Created
+  public readonly phase: RoundPhase = RoundPhase.Initial
   public readonly questionShown: boolean = false
   public readonly created: Date = new Date()
 

@@ -1,5 +1,4 @@
 export enum RoundPhase {
-  Created = "created", // not started
   Initial = "initial", // the quickest person determines the starting team
   Playing = "playing", // normal round length
   Stealing = "stealing", // after 3 Xs, second team has a chance to steal all the points

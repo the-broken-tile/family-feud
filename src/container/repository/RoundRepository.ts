@@ -1,4 +1,4 @@
-import { Game, Round, SerializedRound } from "@/model"
+import { Game, Round, RoundPhase, SerializedRound } from "@/model"
 import { QuestionRepository, Store } from "."
 
 export class RoundRepository {
@@ -22,18 +22,20 @@ export class RoundRepository {
     return this.findAllByGame(game)[0]
   }
 
-  public findActiveByGame(game: Game): Round | undefined {
-    return this.findAllByGame(game).find(
-      (r: Round): boolean => r.ended === undefined && r.started !== undefined,
+  public findFirstUnfinished(game: Game): Round | null {
+    return (
+      this.findAllByGame(game).find(
+        (r: Round): boolean => r.phase !== RoundPhase.Finished,
+      ) ?? null
     )
   }
 
-  public getLastInactiveByGame(game: Game): Round {
-    return this.findAllByGame(game)
-      .reverse()
-      .find(
-        (r: Round): boolean => r.started === undefined && r.ended === undefined,
-      )!
+  public findLastUnfinishedByGame(game: Game): Round | null {
+    return (
+      this.findAllByGame(game)
+        .reverse()
+        .find((r: Round): boolean => r.phase !== RoundPhase.Finished) ?? null
+    )
   }
 
   public findNextRound(round: Round): Round | null {

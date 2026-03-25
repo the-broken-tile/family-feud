@@ -1,7 +1,7 @@
 import { InputEvent, JSX, RefObject, useRef, useState } from "react"
 
 type Props = {
-  onSubmit: (input: string) => void
+  onSubmit: (input: string) => boolean
 }
 
 export function GameInput({ onSubmit }: Props): JSX.Element {
@@ -9,7 +9,11 @@ export function GameInput({ onSubmit }: Props): JSX.Element {
     useRef<HTMLInputElement>(null)
   const [value, setValue] = useState<string>("")
   const handleSubmit: VoidFunction = (): void => {
-    onSubmit(value)
+    const submitted: boolean = onSubmit(value)
+    if (!submitted) {
+      return
+    }
+
     setValue("")
   }
 
