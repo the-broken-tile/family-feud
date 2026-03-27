@@ -41,7 +41,12 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     round: round!,
     teams: teams!,
   })
-  useBodyClassName("playing", settings.get<string>("theme") ?? "default")
+  useBodyClassName(
+    round?.phase === RoundPhase.Finished && nextRound === null ?
+      "game-over"
+    : "playing",
+    settings.get<string>("theme") ?? "default",
+  )
 
   // Find teams by game.
   useEffect((): void => {
@@ -52,7 +57,8 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   useEffect((): void => {
     setRound(
       roundRepository.findFirstUnfinished(game) ??
-        roundRepository.findLastUnfinishedByGame(game),
+        roundRepository.findLastUnfinishedByGame(game) ??
+        roundRepository.findLastRound(game),
     )
   }, [game])
 
@@ -96,7 +102,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   }
 
   const handleSubmit = (input: string): boolean => {
-    if (!round.questionShown) {
+    if (!round.questionShown || input.trim() === "") {
       // Let's not try to answer until we actually see the question.
       return false
     }
@@ -198,14 +204,8 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     setRound(n)
   }
 
-  const handleStartRound: VoidFunction = (): void => {
-    const r: Round = round.start()
-    storage.persist(r)
-    setRound(r)
-  }
-
   if (round.phase === RoundPhase.Finished && nextRound === null) {
-    return <WinScreen />
+    return <WinScreen teams={teams} />
   }
 
   const maxFailsDisplayed = (): number => {
@@ -247,14 +247,13 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
         {(settings.get("debug") ?? false) && <span>r: {round._id}</span>}
       </span>
       <footer>
-        <GameInput onSubmit={handleSubmit} />
-        {round.phase === RoundPhase.Finished && (
+        {round.phase === RoundPhase.Finished && nextRound !== null ?
           <div>
             <button type="button" onClick={handleNextRoundClick}>
               Next round
             </button>
           </div>
-        )}
+        : <GameInput onSubmit={handleSubmit} />}
       </footer>
       <div className="settings">
         <img

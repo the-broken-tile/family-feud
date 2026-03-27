@@ -23,6 +23,9 @@
   --fail-text-color: white;
 
   --score-multiplier-color: gold;
+
+  --winner-color: gold;
+  --loser-color: silver;
 }
 
 .chavdar {
@@ -50,9 +53,12 @@
   --fail-text-color: white;
 
   --score-multiplier-color: gold;
+
+  --winner-color: gold;
+  --loser-color: silver;
 }
 
-.playing {
+.playing, .game-over {
   padding: 0;
   margin: 0;
   width: 100vw;
@@ -61,8 +67,24 @@
   background-size: auto;
   overflow: hidden;
 }
-.playing nav {
+.playing nav,
+.game-over nav {
   display: none;
+}
+
+.game-over {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.game-over .team {
+  color: var(--loser-color);
+  font-size: 3rem;
+}
+.game-over .team.winner {
+  color: var(--winner-color);
+  font-size: 5rem;
 }
 
 .playing #playing-area {

@@ -38,6 +38,10 @@ export class RoundRepository {
     )
   }
 
+  public findLastRound(game: Game): Round | null {
+    return this.findAllByGame(game).reverse()[0] ?? null
+  }
+
   public findNextRound(round: Round): Round | null {
     const allRounds: Round[] = this.findAllByGame(round.game)
     const i: number = allRounds.findIndex(r => r._id === round._id) + 1
