@@ -78,6 +78,23 @@ export function EditSeasonView(): JSX.Element {
     }
   }
 
+  const handleUpdateCategory: VoidFunction = (): void => {}
+
+  const handleAddCategory: VoidFunction = (): void => {
+    const s: Season = season.addCategory("")
+
+    console.log(s.categories)
+    storage.persist(s)
+    setSeason(s)
+  }
+
+  const handleRemoveCategory = (category: string): void => {
+    const s: Season = season.removeCategory(category)
+
+    storage.persist(s)
+    setSeason(s)
+  }
+
   return (
     <form className="season-edit-form">
       <h1>{season.name}</h1>
@@ -129,6 +146,35 @@ export function EditSeasonView(): JSX.Element {
             </Link>
           </>
         )}
+      </section>
+      <section>
+        <h2>Categories</h2>
+        <ul>
+          {season.categories.map(
+            (category: string, index: number): JSX.Element => {
+              return (
+                <li>
+                  <input
+                    onInput={handleUpdateCategory}
+                    value={category}
+                    key={index}
+                  />
+                  <button
+                    type="button"
+                    onClick={(): void => handleRemoveCategory(category)}
+                  >
+                    ❌
+                  </button>
+                </li>
+              )
+            },
+          )}
+          <li>
+            <button type="button" onClick={handleAddCategory}>
+              Add Category
+            </button>
+          </li>
+        </ul>
       </section>
       <Errors errors={errors} />
     </form>

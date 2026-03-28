@@ -6,6 +6,7 @@ export type SerializedSeason = IdInterface & {
   name: string
   totalGames?: number
   started?: string
+  categories?: string[]
 }
 
 /**
@@ -15,12 +16,15 @@ export type SerializedSeason = IdInterface & {
 export class Season extends Entity {
   public readonly totalGames?: number = undefined
   public readonly started?: Date = undefined
-  constructor(public readonly name: string) {
+  constructor(
+    public readonly name: string,
+    public readonly categories: string[],
+  ) {
     super()
   }
 
   public static fromJSON(s: SerializedSeason): Season {
-    const season: Writeable<Season> = new Season(s.name)
+    const season: Writeable<Season> = new Season(s.name, s.categories ?? [])
     season._id = s._id
     season.totalGames = s.totalGames
     season.started = s.started ? new Date(s.started) : undefined
@@ -29,7 +33,10 @@ export class Season extends Entity {
   }
 
   public update(payload: Partial<SerializedSeason>): Season {
-    const season: Writeable<Season> = new Season(payload.name ?? this.name)
+    const season: Writeable<Season> = new Season(
+      payload.name ?? this.name,
+      payload.categories ?? this.categories ?? [],
+    )
     season._id = this._id
 
     season.totalGames =
@@ -49,6 +56,18 @@ export class Season extends Entity {
   public start(): Season {
     return this.update({
       started: new Date().toISOString(),
+    })
+  }
+
+  public addCategory(category: string): Season {
+    return this.update({
+      categories: [...this.categories, category],
+    })
+  }
+
+  public removeCategory(category: string): Season {
+    return this.update({
+      categories: this.categories.filter(c => c !== category),
     })
   }
 }

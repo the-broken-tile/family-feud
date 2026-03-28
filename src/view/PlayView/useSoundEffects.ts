@@ -9,7 +9,7 @@ const playBuzz: VoidFunction = (): void => {
   buzz.play()
 }
 const playSuccess: VoidFunction = (): void => {
-  success.currentTime = 1
+  success.currentTime = 0
   success.play()
 }
 
