@@ -1,4 +1,5 @@
-[role="switch"], [role="switch"] + * {
+[role="switch"],
+[role="switch"] + * {
   display: none;
 }
 [role="switch"]:checked + * {

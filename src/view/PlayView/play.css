@@ -8,14 +8,24 @@
   --badge-size: 1.5rem;
 
   --answer-color: white;
-  --answer-background: linear-gradient(0deg, rgba(4, 65, 161, 1) 0%, rgba(87, 199, 133, 1) 50%, rgba(111, 196, 247, 1) 100%);
+  --answer-background: linear-gradient(
+    0deg,
+    rgba(4, 65, 161, 1) 0%,
+    rgba(87, 199, 133, 1) 50%,
+    rgba(111, 196, 247, 1) 100%
+  );
 
   --points-color: white;
-  --points-background: linear-gradient(0deg, rgba(4, 65, 161, 1) 0%, rgba(87, 199, 133, 1) 50%, rgba(111, 196, 247, 1) 100%);
+  --points-background: linear-gradient(
+    0deg,
+    rgba(4, 65, 161, 1) 0%,
+    rgba(87, 199, 133, 1) 50%,
+    rgba(111, 196, 247, 1) 100%
+  );
   --points-border: 3px solid black;
   --points-border-radius: 50%;
 
-  --background-image: url('./media/background.jpg');
+  --background-image: url("./media/background.jpg");
 
   --question-id-color: white;
   --question-color: white;
@@ -38,14 +48,24 @@
   --badge-size: 1.5rem;
 
   --answer-color: white;
-  --answer-background: linear-gradient(0deg, rgba(4, 65, 161, 1) 0%, rgba(87, 199, 133, 1) 50%, rgba(111, 196, 247, 1) 100%);
+  --answer-background: linear-gradient(
+    0deg,
+    rgba(4, 65, 161, 1) 0%,
+    rgba(87, 199, 133, 1) 50%,
+    rgba(111, 196, 247, 1) 100%
+  );
 
   --points-color: white;
-  --points-background: linear-gradient(0deg, rgba(4, 65, 161, 1) 0%, rgba(87, 199, 133, 1) 50%, rgba(111, 196, 247, 1) 100%);
+  --points-background: linear-gradient(
+    0deg,
+    rgba(4, 65, 161, 1) 0%,
+    rgba(87, 199, 133, 1) 50%,
+    rgba(111, 196, 247, 1) 100%
+  );
   --points-border: 3px solid black;
   --points-border-radius: 0.2rem;
 
-  --background-image: url('./media/background.jpg');
+  --background-image: url("./media/background.jpg");
 
   --question-id-color: white;
   --question-color: white;
@@ -58,7 +78,8 @@
   --loser-color: silver;
 }
 
-.playing, .game-over {
+.playing,
+.game-over {
   padding: 0;
   margin: 0;
   width: 100vw;
@@ -183,7 +204,8 @@
 .playing #admin-mode.active {
   opacity: 1;
   /** make it red */
-  filter: brightness(0) saturate(100%) invert(24%) sepia(90%) saturate(7472%) hue-rotate(359deg) brightness(97%) contrast(119%);
+  filter: brightness(0) saturate(100%) invert(24%) sepia(90%) saturate(7472%)
+    hue-rotate(359deg) brightness(97%) contrast(119%);
 }
 
 .playing #fails {
@@ -261,7 +283,6 @@
   cursor: pointer;
   opacity: 0.8;
 }
-
 
 .bottom-left-info {
   font-size: 0.5rem;
