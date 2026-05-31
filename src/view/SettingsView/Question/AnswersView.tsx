@@ -3,10 +3,11 @@ import { Answer } from "@/model"
 
 type Props = {
   answer: Answer
+  index?: number
   onChange?: (answer: Answer) => void
 }
 
-export function AnswersView({ answer, onChange }: Props): JSX.Element {
+export function AnswersView({ answer, onChange, index }: Props): JSX.Element {
   const [alt, setAlt] = useState<string[]>(answer.alt)
   const [text, setText] = useState<string>(answer.text)
 
@@ -24,6 +25,7 @@ export function AnswersView({ answer, onChange }: Props): JSX.Element {
 
   return (
     <>
+      {index !== undefined && <td>{index + 1}</td>}
       <td>
         {onChange ?
           <input value={text} onInput={onTextInput} />

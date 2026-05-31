@@ -24,6 +24,7 @@ export function ExportQuestions(): JSX.Element {
             <table>
               <thead>
                 <tr>
+                  <th>#</th>
                   <th>Answer</th>
                   <th>Count</th>
                   <th>Alternatives</th>
@@ -33,7 +34,7 @@ export function ExportQuestions(): JSX.Element {
                 {question.answers.map(
                   (answer: Answer, key: number): JSX.Element => (
                     <tr key={key}>
-                      <AnswersView answer={answer} />
+                      <AnswersView answer={answer} index={key} />
                     </tr>
                   ),
                 )}

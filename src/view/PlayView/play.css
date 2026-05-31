@@ -85,7 +85,7 @@
   width: 100vw;
   height: 100vh;
   background-image: var(--background-image);
-  background-size: auto;
+  background-size: cover;
   overflow: hidden;
 }
 .playing nav,
@@ -290,7 +290,7 @@
   flex-direction: column;
   justify-content: end;
   color: var(--question-id-color);
-  padding: 0.5rem;
+  padding: 0.5rem 0.5rem 1.5rem;
 }
 
 #question-id {
