@@ -32,8 +32,15 @@ import { SeasonManager } from "@/container/SeasonManager"
 import { Settings } from "@/container/Settings"
 import config from "@/config.json"
 import { ScoreCalculator } from "@/container/ScoreCalculator"
+import ModeManager from "@/container/ModeManager"
+import EventBus from "@/container/event/EventBus"
 
 const storage: Store = new Store(window.localStorage)
+const modeManager: ModeManager = new ModeManager()
+const eventBus: EventBus = new EventBus(
+  modeManager,
+  new BroadcastChannel("family-feud"),
+)
 const settings: Settings = new Settings(window.localStorage)
 const questionRepository: QuestionRepository = new QuestionRepository(storage)
 const questionParser: QuestionParser = new QuestionParser()
@@ -126,4 +133,6 @@ export {
   seasonFactory,
   ValidationError,
   scoreCalculator,
+  modeManager,
+  eventBus,
 }

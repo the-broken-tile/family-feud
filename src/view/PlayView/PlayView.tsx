@@ -8,6 +8,8 @@ import {
   settings,
   storage,
   teamRepository,
+  eventBus,
+  modeManager,
 } from "@/container"
 import { TeamView } from "@/view/PlayView/TeamView"
 import { useAttemptResolver, useBodyClassName } from "@/hooks"
@@ -22,6 +24,8 @@ import "./play.css"
 import fullscreen from "./media/fullscreen.svg"
 import { WinScreen } from "@/view/PlayView/WinScreen"
 import { ScoreMultiplierView } from "@/view/PlayView/ScoreMultiplierView"
+import PingEvent from "@/container/event/PingEvent"
+import mode from "@/model/Mode"
 
 type Props = {
   game: Game
@@ -35,6 +39,8 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
   const [answers, setAnswers] = useState<RoundAnswer[]>([])
   const [adminMode, setAdminMode] = useState<boolean>(false)
   const soundEffects: SoundEffects = useSoundEffects()
+  const [mode, setMode] = useState(modeManager.mode)
+
   const { attempt } = useAttemptResolver({
     answers,
     // By the time this is used, these are loaded.
@@ -47,6 +53,23 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
     : "playing",
     settings.get<string>("theme") ?? "default",
   )
+
+  useEffect((): void => {
+    eventBus.register(PingEvent.eventName, (event: PingEvent): void => {
+      const { stamps } = event
+      if (stamps.length === 1) {
+        // modeManager.mode = "standalone"
+        setMode("standalone")
+
+        return
+      }
+
+      modeManager.mode = stamps.indexOf(eventBus.id) === 0 ? "host" : "guest"
+      setMode(modeManager.mode)
+    })
+
+    eventBus.dispatch(new PingEvent())
+  }, [])
 
   // Find teams by game.
   useEffect((): void => {
@@ -244,6 +267,7 @@ export function PlayView({ game, onEnd }: Props): JSX.Element {
       <span className="bottom-left-info">
         {(settings.get("debug") ?? false) && <span>{round.phase}</span>}
         <span>{round.question._id}</span>
+        <span>{mode}</span>
         {(settings.get("debug") ?? false) && <span>r: {round._id}</span>}
       </span>
       <footer>
